@@ -16,7 +16,7 @@ python3 -c "import sklearn; print(sklearn.__version__)"
 
 Este laboratorio usa `sparse_output=False` en `OneHotEncoder`, disponible desde scikit-learn 1.2. El `requirements.txt` del repositorio ya fija una versión posterior.
 
-Ten a mano el script de features de tu proyecto de la sesión pasada.
+Ten a mano tu notebook de features de la sesión pasada. Los tres ejercicios de hoy son scripts, no notebooks: un pipeline de preparación es código de producción, que tiene que correr igual cada vez y que otros archivos importan. En el Ejercicio 3, la preparación de tu proyecto pasa del notebook donde la probaste a ese script.
 
 ## Antes de empezar
 
@@ -34,7 +34,7 @@ _(tu respuesta)_
 
 Para escalar la distancia, le restas la media y la divides por la desviación estándar. ¿Con qué viajes calculas esa media: con todos, o solo con los de entrenamiento? ¿Cambia algo?
 
-Solo con los de entrenamiento. Si la media sale de todos los viajes, los de prueba ya influyeron en la preparación y la evaluación deja de simular lo que pasa en producción. Con 2975 viajes el número casi no cambia (la mediana de la distancia es 6.93 con todos y 6.94 solo con entrenamiento), pero el procedimiento sigue teniendo fuga.
+_(tu respuesta)_
 
 ## Ejercicio 1: encontrar y corregir la fuga
 
@@ -47,21 +47,19 @@ python3 ejercicio1_fuga.py
 
 **Respuesta 1, antes de ver la solución:** en la versión del compañero, ¿en qué línea entra el conjunto de prueba al entrenamiento? ¿Qué número de la salida lo delata?
 
-En `escalador.fit_transform(imputador.fit_transform(X))`, que corre sobre todo el dataset antes de `train_test_split`: ahí la mediana, la media y la desviación estándar se calculan también con los viajes de prueba. Lo delata `Filas que vio el escalador: 2975`, todo el dataset, cuando el entrenamiento solo tiene 2380 filas.
+_(tu respuesta)_
 
 **Respuesta 2 (TODO 1 y 3):** sin resolver, la versión correcta dice que tiene 2975 filas de prueba. ¿Qué está midiendo ese error, si prueba y entrenamiento son las mismas filas?
 
-Mide el error de entrenamiento, no el de prueba: el modelo se evalúa con los mismos viajes con los que aprendió, así que dice qué tan bien memoriza y no qué tan bien funciona con viajes nuevos. Es un número optimista que no sirve para saber cómo le irá en producción.
+_(tu respuesta)_
 
 **Respuesta 3:** ¿cuánto esperas que cambie el error absoluto medio en prueba al corregir la fuga? Si casi no cambia, ¿significa que no había fuga?
 
-Espero que cambie muy poco, porque con miles de viajes la mediana y la media casi no se mueven. Y así pasó: 2.5375 con fuga y 2.5373 sin fuga. Que casi no cambie no significa que no había fuga: la fuga está en el procedimiento. Con pocos datos, con una columna que cambia en el tiempo o con una fuga más grave (como la duración), la diferencia sí sería grande.
+_(tu respuesta)_
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-- Versión del compañero: el escalador vio 2975 filas (todo el dataset), con una media de distancia de 8.5034. Error absoluto medio en prueba: 2.5375.
-- TODO 1: con `train_test_split` (80/20, `random_state=42`) quedan 2380 filas de entrenamiento y 595 de prueba.
-- TODO 2 y 3: el `Pipeline` imputa, escala y entrena solo con entrenamiento. El escalador vio 2380 filas, con una media de distancia de 8.5576. Error absoluto medio en prueba: 2.5373, casi igual al del compañero.
+_(anota las filas que vio cada escalador y los dos errores)_
 
 ## Durante el ConcepTest
 
@@ -87,48 +85,51 @@ python3 ejercicio2_pipeline.py
 
 **Respuesta 1:** ¿cuántas columnas quedan después de preparar los datos? Explica de dónde sale ese número a partir de los tres grupos de columnas.
 
-25 columnas: 2 numéricas (`distancia_km`, `pasajeros`), 18 de one-hot (8 zonas de origen + 8 zonas de destino + 2 métodos de pago) y 5 que pasan sin cambios (`hora_sin`, `hora_cos`, `es_fin_de_semana`, `es_hora_pico`, `es_tarifa_fija`). 2 + 18 + 5 = 25. Entrenamiento queda con (2380, 25) y prueba con (595, 25).
+_(tu respuesta)_
 
 **Respuesta 2:** ¿las medianas que aprendió el imputador coinciden con las de entrenamiento o con las de todo el dataset? ¿Qué demuestra eso?
 
-Con las de entrenamiento: el imputador aprendió 6.94 km y 1 pasajero, igual que las medianas de entrenamiento, mientras que con todo el dataset la distancia da 6.93. Demuestra que `fit` solo vio entrenamiento y que el conjunto de prueba no se filtró en la preparación.
+_(tu respuesta)_
 
 **Respuesta 3:** ¿qué le pasa al viaje desde el Bronx? ¿Qué habría pasado con `pd.get_dummies` aplicado por separado a ese viaje?
 
-Como el Bronx no estaba en entrenamiento, `handle_unknown="ignore"` deja las 8 columnas de `zona_origen` en 0 (0 columnas en 1) y el viaje sigue teniendo las mismas 25 columnas. Con `pd.get_dummies` aplicado solo a ese viaje saldría una columna `zona_origen_Bronx` que el modelo no conoce y faltarían las otras: las columnas no coincidirían con las de entrenamiento y el modelo daría error o leería mal los datos.
+_(tu respuesta)_
 
-## Ejercicio 3: el pipeline de tu proyecto
+## Ejercicio 3: el pipeline de tu proyecto, como script
 
-Usa tu archivo con las 2 features de la sesión pasada y la plantilla [`plantilla-pipeline/pipeline_proyecto.py`](./plantilla-pipeline/pipeline_proyecto.py).
+Copia la plantilla [`plantilla-pipeline/pipeline_proyecto.py`](./plantilla-pipeline/pipeline_proyecto.py) a `psets/proyecto/modelado/`, al lado de tu notebook de features. Desde la próxima sesión, tus notebooks de modelos importan este archivo en vez de copiar su código:
 
-### Paso 1: clasifica tus columnas (5 minutos)
+```python
+from pipeline_proyecto import cargar_y_dividir, construir_preparacion
+```
+
+### Paso 1: pasa tus features a `agregar_features` (5 minutos)
+
+Copia de tu notebook de la sesión pasada solo las líneas que construyen tus 2 features, dentro de la función `agregar_features`. Sin gráficos, sin `print` y sin las celdas que usaste para probar ideas: esas se quedan en el notebook, como evidencia de por qué elegiste cada feature.
+
+### Paso 2: clasifica tus columnas (5 minutos)
 
 Escribe qué columnas son numéricas, cuáles categóricas y cuáles ya están listas, y cuál es el objetivo. Deja fuera toda columna que no exista al momento de predecir.
 
-- **Objetivo:** `obj_n_emergencias_t3` (de ahí sale la etiqueta `y_3` de alta demanda). Se quitan las filas sin objetivo (los últimos 3 días de cada cantón).
-- **Numéricas:** `n_emergencias`, `lag_1d`, `lag_4d`, `lag_7d`, `media_prev_7d`, `media_prev_28d`. Se imputan con la mediana (los rezagos están vacíos al inicio de cada serie) y se escalan.
-- **Categóricas:** `dia_semana_t3` y `cod_provincia`, con one-hot.
-- **Ya listas:** `es_feriado_t3` (ya es 0 o 1).
-- **Fuera:** `obj_n_emergencias_t7` (es un dato del futuro), `fecha` y `anio` (solo sirven para dividir), y `canton`, `nombre_dia` y `nombre_feriado` porque repiten información que ya está en otras columnas.
+_(tu clasificación)_
 
-### Paso 2: decide cómo dividir (5 minutos)
+### Paso 3: decide cómo dividir (5 minutos)
 
-¿Tu modelo predice el futuro a partir de filas con fecha? Si sí, divide por fecha; si no, al azar. Justifica.
+¿Tu modelo predice el futuro a partir de filas con fecha? Si sí, divide por fecha dentro de `cargar_y_dividir`; si no, al azar. Justifica.
 
-Sí: predice t+3 a partir de lo que pasó hasta t. Divido por fecha con el mismo corte de la Semana 8: entrenamiento antes del 1 de julio de 2025 y prueba desde esa fecha. Si se divide al azar, el modelo entrena con días posteriores a los de prueba y con días vecinos casi iguales, y eso es fuga. Además el volumen baja con los años (Hallazgo 3), así que la prueba tiene que estar en el periodo más reciente, como en producción.
+_(tu decisión)_
 
-### Paso 3: construye y corre el pipeline (15 minutos)
+### Paso 4: corre el script (10 minutos)
 
-Completa la plantilla y córrela. Anota la forma de los conjuntos de entrenamiento y prueba ya preparados, y la lista de columnas que produce.
-
-[`plantilla-pipeline/pipeline_proyecto.py`](./plantilla-pipeline/pipeline_proyecto.py). Con la muestra de la OBT (10 cantones del 1 de julio de 2021 al 31 de agosto de 2026), el entrenamiento queda con forma (14.610, 24): 10 × 1.461 días. La prueba queda con (4.240, 24): 10 × 424 días. Las 24 columnas son 6 numéricas + 7 de `dia_semana_t3` + 10 de `cod_provincia` (una por provincia de la muestra) + `es_feriado_t3`:
+Desde una terminal, en `psets/proyecto/modelado/`:
 
 ```
-['numericas__n_emergencias', 'numericas__lag_1d', 'numericas__lag_4d', 'numericas__lag_7d',
- 'numericas__media_prev_7d', 'numericas__media_prev_28d',
- 'categoricas__dia_semana_t3_1', ..., 'categoricas__dia_semana_t3_7',
- 'categoricas__cod_provincia_01', ..., 'categoricas__cod_provincia_23', 'ya_listas__es_feriado_t3']
+python3 pipeline_proyecto.py
 ```
+
+Si corre de principio a fin en una terminal nueva, sin el notebook abierto, otro código ya lo puede importar. Anota la forma de los conjuntos de entrenamiento y prueba ya preparados, y la lista de columnas que produce.
+
+_(lo que imprimió tu script)_
 
 ## Antes de la próxima sesión
 
@@ -136,4 +137,4 @@ Completa la plantilla y córrela. Anota la forma de los conjuntos de entrenamien
 
 Ya tienes los datos listos para entrenar. Si entrenas dos modelos sobre el mismo conjunto y uno da un error mucho menor en entrenamiento que en prueba, ¿qué le está pasando?
 
-Está sobreajustando (overfitting): memorizó los datos de entrenamiento, incluido el ruido, en lugar de aprender el patrón general, y por eso falla con datos que no vio.
+_(tu respuesta)_

@@ -1,53 +1,69 @@
+"""Preparacion de los datos de mi proyecto, lista para produccion.
+
+Las features que decidiste en tu notebook de la sesion pasada viven aqui,
+dentro de funciones. Desde la Semana 10, tus notebooks de experimentos
+importan este archivo en vez de copiar el codigo:
+
+    from pipeline_proyecto import cargar_y_dividir, construir_preparacion
+
+Para comprobar que corre de principio a fin, sin notebook:
+
+    python3 pipeline_proyecto.py
+"""
+
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
+from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-# Muestra de la OBT del PSet 2 (ECU 911): 10 cantones y solo las columnas que se usan.
-# Va en data/processed/ (no se sube a Git).
-datos = pd.read_csv(
-    "../../../data/processed/obt_emergencias_muestra.csv",
-    dtype={"cod_canton": str, "cod_provincia": str},
-    parse_dates=["fecha"],
-)
+# TODO: el mismo archivo de tu notebook de features de la sesion pasada.
+RUTA_DATOS = "../data/processed/TODO_archivo.csv"
 
-# Las 2 features de la sesion pasada.
-datos = datos.sort_values(["cod_canton", "fecha"])
-datos["lag_4d"] = datos.groupby("cod_canton")["n_emergencias"].shift(4)
-datos["dia_semana_t3"] = (datos["dia_semana"] + 2) % 7 + 1
+OBJETIVO = "TODO_columna_objetivo"
+NUMERICAS = ["TODO_numerica_1", "TODO_numerica_2"]
+CATEGORICAS = ["TODO_categorica_1"]
+YA_LISTAS = []
 
-# Los ultimos 3 dias de cada canton no tienen objetivo: no sirven para entrenar.
-datos = datos.dropna(subset=["obj_n_emergencias_t3"])
 
-OBJETIVO = "obj_n_emergencias_t3"
-NUMERICAS = ["n_emergencias", "lag_1d", "lag_4d", "lag_7d", "media_prev_7d", "media_prev_28d"]
-CATEGORICAS = ["dia_semana_t3", "cod_provincia"]
-YA_LISTAS = ["es_feriado_t3"]
+def agregar_features(datos):
+    # TODO: copia aqui, desde tu notebook de la sesion pasada, solo las
+    # lineas que construyen tus 2 features. Sin graficos, sin prints y sin
+    # las celdas que usaste para probar.
+    return datos
 
-X = datos[NUMERICAS + CATEGORICAS + YA_LISTAS]
-y = datos[OBJETIVO]
 
-# El modelo predice el futuro a partir de filas con fecha: se divide por
-# fecha, con el mismo corte de la Semana 8.
-CORTE = pd.Timestamp("2025-07-01")
-en_entrenamiento = datos["fecha"] < CORTE
-X_ent, X_prueba = X[en_entrenamiento], X[~en_entrenamiento]
-y_ent, y_prueba = y[en_entrenamiento], y[~en_entrenamiento]
+def cargar_y_dividir(ruta=RUTA_DATOS):
+    datos = agregar_features(pd.read_csv(ruta))
+    X = datos[NUMERICAS + CATEGORICAS + YA_LISTAS]
+    y = datos[OBJETIVO]
+    # TODO: decide como dividir. Si tus filas tienen fecha y vas a predecir
+    # el futuro, divide por fecha (entrenamiento antes de una fecha de corte,
+    # prueba despues) en vez de al azar.
+    return train_test_split(X, y, test_size=0.2, random_state=42)
 
-preparacion = ColumnTransformer([
-    ("numericas", Pipeline([
-        ("imputar", SimpleImputer(strategy="median")),
-        ("escalar", StandardScaler()),
-    ]), NUMERICAS),
-    ("categoricas", Pipeline([
-        ("imputar", SimpleImputer(strategy="most_frequent")),
-        ("codificar", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
-    ]), CATEGORICAS),
-    ("ya_listas", "passthrough", YA_LISTAS),
-])
 
-X_ent_listo = preparacion.fit_transform(X_ent)
-X_prueba_listo = preparacion.transform(X_prueba)
-print("Entrenamiento:", X_ent_listo.shape, "Prueba:", X_prueba_listo.shape)
-print(list(preparacion.get_feature_names_out()))
+def construir_preparacion():
+    return ColumnTransformer([
+        ("numericas", Pipeline([
+            ("imputar", SimpleImputer(strategy="median")),
+            ("escalar", StandardScaler()),
+        ]), NUMERICAS),
+        ("categoricas", Pipeline([
+            ("imputar", SimpleImputer(strategy="most_frequent")),
+            ("codificar", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+        ]), CATEGORICAS),
+        ("ya_listas", "passthrough", YA_LISTAS),
+    ])
+
+
+# Esto corre con "python3 pipeline_proyecto.py", pero no cuando un
+# notebook hace "from pipeline_proyecto import ...".
+if __name__ == "__main__":
+    X_ent, X_prueba, y_ent, y_prueba = cargar_y_dividir()
+    preparacion = construir_preparacion()
+    X_ent_listo = preparacion.fit_transform(X_ent)
+    X_prueba_listo = preparacion.transform(X_prueba)
+    print("Entrenamiento:", X_ent_listo.shape, "Prueba:", X_prueba_listo.shape)
+    print(list(preparacion.get_feature_names_out()))
