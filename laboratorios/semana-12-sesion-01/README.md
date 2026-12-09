@@ -131,7 +131,7 @@ El archivo [`.github/workflows/pruebas.yml`](../../.github/workflows/pruebas.yml
 
 **Pega el enlace a la ejecución de GitHub Actions donde pasan tus pruebas:**
 
-__ACTIONS_OK__
+https://github.com/2004Santo/data-science-end-to-end/actions/runs/48432874665 (commit `0ec7283`, workflow `pruebas`: `23 passed in 2.49s`, las 10 de `modelado/test_pipeline_proyecto.py` y las 13 de `servicio/test_api.py`).
 
 **¿Qué patrón elegiste para tu proyecto, y qué número de latencia lo decide?**
 
@@ -139,7 +139,7 @@ Por lotes, una vez al día. El modelo predice si el día t+3 supera el P90 del c
 
 **Rompe a propósito una de tus pruebas (cambia un valor esperado), haz push y mira qué pasa en GitHub. Después arréglala. ¿Qué te dijo GitHub, y dónde lo viste?**
 
-__ACTIONS_ROTA__
+Cambié en `test_rezagos_calculados_a_mano` el valor esperado de `lag_1d` de 29 a 30 y lo subí (commit `234975e`). GitHub corrió el workflow en una máquina limpia y el commit quedó con una X roja: [ejecución 48433156730](https://github.com/2004Santo/data-science-end-to-end/actions/runs/48433156730), `FAILED psets/proyecto/modelado/test_pipeline_proyecto.py::test_rezagos_calculados_a_mano - assert 29.0 == 30` y `1 failed, 22 passed`; el paso termina con código distinto de 0 y GitHub marca la ejecución como fallida (y avisa por correo). Lo que dice la marca roja: que el commit rompe algo que antes funcionaba, sin que nadie tenga que correr las pruebas a mano; en un pull request, esa X se ve antes de unir el cambio a `master`. Volví a poner 29 y el commit siguiente quedó en verde.
 
 ## Antes de la próxima sesión
 

@@ -48,7 +48,7 @@ def test_rezagos_calculados_a_mano():
     # Conteos 1, 2, ..., 30: en el dia 30 (valor 30) los calculos son faciles.
     datos = agregar_features(dias_de_prueba(list(range(1, 31))))
     ultimo = datos.iloc[-1]
-    assert ultimo["lag_1d"] == 30
+    assert ultimo["lag_1d"] == 29
     assert ultimo["lag_4d"] == 26
     assert ultimo["lag_7d"] == 23
     assert ultimo["media_prev_7d"] == pytest.approx(np.mean(range(23, 30)))   # 23 ... 29
