@@ -1,0 +1,9 @@
+escenario,psi_conteo,psi_provincia,picos,ap,costo_por_100
+normal (promedio),0.0676,0.0,18.0175,0.1414,56.7289
+datos: registro +10%,0.035,0.0,47.5333,0.3106,92.5247
+datos: registro +30%,0.3127,0.0,145.4667,0.7441,217.9047
+datos: registro +60%,0.3197,0.0,205.0,0.8497,374.0953
+datos: Guayaquil no llega,0.1322,0.7006,16.8,0.1447,59.6047
+conceptual: 25% de picos impredecibles,0.0676,0.0,18.0175,0.1321,57.0044
+conceptual: 50% de picos impredecibles,0.0676,0.0,18.0175,0.1208,59.1418
+conceptual: 100% de picos impredecibles,0.0676,0.0,18.0175,0.1168,60.5196

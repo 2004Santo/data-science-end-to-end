@@ -1,0 +1,5 @@
+esquema,modelo,ap_promedio,desviacion,pliegues
+temporal,gradient boosting,0.1605,0.0572,"[0.144, 0.153, 0.096, 0.143, 0.268]"
+temporal,red neuronal,0.1485,0.0434,"[0.132, 0.135, 0.151, 0.097, 0.228]"
+al azar,gradient boosting,0.2345,0.0127,"[0.215, 0.227, 0.25, 0.244, 0.237]"
+al azar,red neuronal,0.216,0.0134,"[0.199, 0.223, 0.211, 0.238, 0.209]"

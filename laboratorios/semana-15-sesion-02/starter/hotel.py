@@ -22,11 +22,12 @@ NUMERICAS = [
     "previous_cancellations", "previous_bookings_not_canceled", "is_repeated_guest",
     "days_in_waiting_list", "required_car_parking_spaces", "total_of_special_requests",
 ]
-# TODO 5: una columna de esta lista se conoce recien cuando la reserva ya se
-# cancelo o el huesped ya se fue. Quitala.
+# reservation_status (Canceled, Check-Out, No-Show) se conoce recien cuando la
+# reserva ya se cancelo o el huesped ya se fue: es la respuesta escrita de otra
+# forma, y no existe el lunes en que se puntua la semana. Por eso no esta.
 CATEGORICAS = [
     "hotel", "meal", "country", "market_segment", "distribution_channel",
-    "reserved_room_type", "deposit_type", "customer_type", "agent", "reservation_status",
+    "reserved_room_type", "deposit_type", "customer_type", "agent",
 ]
 
 # La accion: el hotel sobrevende la habitacion de cada reserva que el modelo

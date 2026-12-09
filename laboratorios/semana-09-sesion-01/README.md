@@ -24,17 +24,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué diferencia a una feature que tiene sentido de negocio de una que solo mejora una métrica?**
 
-_(tu respuesta)_
+Una feature con sentido de negocio traduce algo que se sabe del dominio (una regla, un comportamiento, un costo) en una columna que se puede explicar y que va a seguir siendo verdad en producción. Una que solo mejora una métrica puede ser una coincidencia de los datos de entrenamiento, o peor, una fuga de información: sube el número en la evaluación, pero nadie sabe explicar por qué funciona ni si seguirá funcionando.
 
 **Elige uno de los ejemplos del artículo: ¿qué conocimiento del negocio traduce a una columna, y cómo?**
 
-_(tu respuesta)_
+El de las fechas: el negocio sabe que el comportamiento cambia según el momento (día de la semana, fin de semana, feriados, horas de mayor actividad). Eso se traduce a columnas derivadas de la marca de tiempo (día de la semana, una bandera de fin de semana o de feriado, la hora como ciclo) en lugar de dejar la fecha cruda, que el modelo no sabe interpretar.
 
 ## Pregunta de apertura
 
 La exploración encontró dos patrones que no existen como columnas: la tarifa fija entre JFK y Manhattan, y viajes que cuestan más por kilómetro a ciertas horas. El modelo solo ve columnas. ¿Cómo le das esa información?
 
-_(tu respuesta)_
+Construyendo columnas nuevas a partir de las que ya existen. Para la tarifa fija, una columna `es_tarifa_fija` que vale 1 cuando el viaje va de JFK a una zona de Manhattan o al revés (sale de `zona_origen` y `zona_destino`). Para el costo por hora, se extrae de `fecha_hora_inicio` la hora, el día de la semana y una bandera `es_hora_pico`, y la hora se codifica como ciclo (seno y coseno).
 
 ## Ejercicio 1: features de fecha y hora
 
@@ -42,19 +42,21 @@ Notebook: [`starter/ejercicio1_features_tiempo.ipynb`](./starter/ejercicio1_feat
 
 **Respuesta 1 (TODO 4), antes de ver la solución:** si dejas la hora como un número del 0 al 23, ¿qué tan lejos queda la hora 23 de la hora 0 para un modelo que mide distancias entre números? ¿Y en el reloj?
 
-_(tu respuesta)_
+Como número, la 23 y la 0 están a 23 unidades, lo más lejos posible. En el reloj están a 1 hora. Por eso se convierte la hora en un ciclo con seno y coseno (`hora_sin`, `hora_cos`): con eso la 23 queda junto a la 0.
 
 **Respuesta 2 (TODO 3):** sin el TODO 3, el Paso 4 muestra un solo grupo. Con la hora pico construida, ¿esperas que la tarifa por kilómetro sea más alta o más baja en hora pico? ¿Por qué, si la tarifa depende de la distancia y de la duración?
 
-_(tu respuesta)_
+Más alta. La tarifa cobra por distancia y también por tiempo, y en hora pico hay más tráfico: cada kilómetro tarda más y por eso cuesta más. La salida lo confirma: la mediana sube de 3.22 a 3.52 USD por km.
 
 **Respuesta 3:** la duración del viaje no existe al pedir el taxi, pero la hora sí. ¿Qué parte de lo que la duración le diría al modelo puede traer `es_hora_pico`?
 
-_(tu respuesta)_
+El tráfico. La duración es alta cuando hay tráfico, y en hora pico hay más tráfico. En los datos, en hora pico la mediana es 3.64 min por km frente a 2.79 fuera de ella, así que `es_hora_pico` le da al modelo una parte de esa información sin usar algo que todavía no existe al pedir el taxi.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota la tarifa por kilómetro en cada grupo y las dos distancias del Paso 5)_
+- TODO 1 y 2: `hora` y `dia_semana` salen de `fecha_hora_inicio` (0 es lunes), y `es_fin_de_semana` vale 1 en sábado y domingo. Quedan 2975 viajes sin los errores confirmados.
+- TODO 3: `es_hora_pico` vale 1 en 888 viajes (lunes a viernes, de 7 a 9 y de 16 a 19). En el Paso 4, sin tarifa fija ni distancia 0, la mediana de la tarifa por km es 3.22 USD fuera de hora pico y 3.52 en hora pico.
+- TODO 4: con `hora_sin` y `hora_cos`, en el Paso 5 la 23 y la 0 quedan a 0.26, la misma distancia que la 11 y la 12. Como número, la primera pareja está a 23 y la segunda a 1.
 
 ## Durante el ConcepTest
 
@@ -76,15 +78,15 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_features_zona.ipynb`](./starter
 
 **Respuesta 1:** ¿cuántos viajes tienen `es_tarifa_fija` en 1, y qué tarifa mínima y máxima tienen? ¿Qué te dice eso sobre lo que un modelo lineal puede aprender con esta columna?
 
-_(tu respuesta)_
+300 viajes, todos con tarifa mínima y máxima de 70 USD. En esos viajes la tarifa no depende de la distancia. Con esta columna un modelo lineal puede aprender un ajuste para ese grupo, pero no la regla completa "si es tarifa fija, cobra 70 sin importar la distancia", porque la distancia sigue sumando en la recta. Un árbol de decisión sí podría separar ese grupo por completo.
 
 **Respuesta 2:** ¿cuántas columnas crea one-hot para la zona de origen, y cuántas la codificación ordinal? Si el modelo es una regresión lineal, ¿cuál de las dos usarías, y por qué la otra le da información falsa?
 
-_(tu respuesta)_
+One-hot crea 8 columnas, una por zona. La ordinal crea 1 sola columna con números del 0 al 7. Para una regresión lineal usaría one-hot. La ordinal le dice al modelo que las zonas tienen un orden y distancias entre sí (por ejemplo, que Upper West Side = 7 está más lejos de Brooklyn = 0 que Harlem = 1), y eso es falso: el orden solo sale del alfabeto.
 
 **Respuesta 3:** ¿qué columnas del dataset no existen al pedir el taxi? ¿Qué pasaría con el modelo si las usaras para entrenar?
 
-_(tu respuesta)_
+`duracion_min` y `propina` no existen al pedir el taxi, y `tarifa` es lo que se predice. Si se entrena con la duración o la propina hay fuga de información: el modelo se ve excelente en la evaluación (la duración tiene correlación 0.96 con la tarifa), pero en producción esa columna no está y el modelo falla.
 
 ## Ejercicio 3: dos features para tu proyecto
 
@@ -104,7 +106,7 @@ Debajo de cada feature: de qué hallazgo o conocimiento del dominio sale, qué e
 
 **Ruta de tu notebook de features en tu fork:**
 
-_(tu respuesta)_
+[`psets/proyecto/modelado/features_proyecto.ipynb`](../../psets/proyecto/modelado/features_proyecto.ipynb). Las dos features son `lag_4d` (emergencias del mismo cantón 4 días antes, mismo día de la semana que t+3; correlación con el objetivo 0,73 en Quito, 0,85 en Guayaquil y 0,66 en Cuenca) y `dia_semana_t3` (día de la semana del día que se predice; el objetivo promedio va de 391,5 el martes a 555,8 el domingo).
 
 ## Antes de la próxima sesión
 
@@ -112,4 +114,4 @@ _(tu respuesta)_
 
 Para escalar la distancia antes de entrenar, le restas la media y la divides por la desviación estándar. ¿Con qué viajes calculas esa media: con todos, o solo con los de entrenamiento? ¿Cambia algo?
 
-_(tu respuesta)_
+Solo con los de entrenamiento. Si se usa la media de todos los viajes, el conjunto de prueba ya influyó en cómo se preparan los datos de entrenamiento: es una fuga de información, aunque sea pequeña. Con 3000 viajes el número casi no cambia, pero la evaluación deja de ser honesta, porque en producción los viajes nuevos no estarán en esa media.

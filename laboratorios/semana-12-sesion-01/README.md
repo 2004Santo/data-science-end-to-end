@@ -24,17 +24,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué distingue un sistema de predicción batch de uno online? Da un ejemplo de cada uno.**
 
-_(tu respuesta)_
+Un sistema batch calcula las predicciones de una vez, periódicamente (cada noche, cada hora), para un conjunto de casos conocido, y las guarda en una tabla de donde la aplicación las lee cuando las necesita. Uno online calcula la predicción en el momento en que llega la petición, con los datos de ese momento, y la devuelve en milisegundos. Ejemplo batch: las recomendaciones de productos o el puntaje de abandono de cada cliente, recalculados cada noche. Ejemplo online: decidir si una transacción con tarjeta es fraude mientras se está cobrando, o estimar la tarifa de un viaje cuando el pasajero elige el destino.
 
 **¿Qué limitación tiene el sistema batch que el online resuelve, y qué cuesta resolverla?**
 
-_(tu respuesta)_
+El batch solo sirve para los casos que existían cuando corrió el lote y con los datos de ese momento: no puede responder por un caso nuevo (un usuario que acaba de registrarse, un destino que nadie reservó) ni usar lo que pasó después del lote, y gasta cómputo prediciendo casos que nadie va a consultar. El online lo resuelve, pero cuesta: un servicio siempre levantado y con baja latencia, features que estén disponibles en el momento de la petición (a veces un pipeline de streaming), escalar con el tráfico y vigilar latencia y disponibilidad además del modelo.
 
 ## Pregunta de apertura
 
 La app de taxis usa dos modelos: uno estima la tarifa antes de pedir el viaje, otro decide si un pago es fraude. ¿Alguno de los dos se podría calcular una vez por noche para todos los casos posibles? ¿Cuál tiene que responder en el momento, y en cuánto tiempo?
 
-_(tu respuesta)_
+La tarifa de un viaje reservado para mañana sí se puede calcular de noche: el viaje se conoce de antemano (los viajes programados). La tarifa de un viaje que se pide ahora, no: el destino lo escribe el pasajero en el momento y tiene que ver el precio en uno o dos segundos. El fraude tiene que responder en el momento del cobro, antes de que el pago se apruebe: en menos de lo que tarda el cobro (cientos de milisegundos). Calcularlo de noche para todos los casos posibles no tiene sentido: cada pago es nuevo y sus datos (monto, intentos fallidos, tarjeta nueva) solo existen cuando ocurre.
 
 ## Ejercicio 1: la tarifa de los viajes programados, por lotes
 
@@ -50,23 +50,23 @@ pytest -v
 
 **Respuesta 1 (antes de los TODO):** sin resolver, `predecir_lote.py` escribe una tabla con una sola columna, y `pytest` dice `1 failed, 2 passed`. ¿Cómo pueden pasar dos pruebas si el script no estima ninguna tarifa?
 
-_(tu respuesta)_
+Pasan las dos pruebas de los TODO 4 y 5 (`test_una_prediccion_por_viaje` y `test_viaje_incompleto_tambien_se_estima`) porque todavía no tienen ningún `assert`: llaman a `predecir_lote` y, como no lanza una excepción, pytest las marca como pasadas. Solo `test_columnas_de_salida` tiene un `assert` (las tres columnas), y esa es la que falla. Que una prueba pase no dice que el código funcione: dice que cumple lo que la prueba revisa, y esas dos no revisaban nada.
 
 **Respuesta 2 (TODO 1 y 2):** 4 de los 60 viajes no tienen pasajeros y 2 no tienen método de pago. ¿Esperas que el script falle en esos viajes, que los salte, o que les estime una tarifa? ¿Por qué?
 
-_(tu respuesta)_
+Que les estime una tarifa. El pipeline del modelo tiene imputadores (mediana para `pasajeros`, la categoría más frecuente para `metodo_pago`), así que esos viajes no rompen nada, y la tarifa casi no depende de esos dos datos (depende de la distancia y las zonas). Saltarlos dejaría a esos pasajeros sin precio en la app por un dato que no importa; fallar dejaría a los 60 sin precio. Así fue: los 4 viajes sin pasajeros recibieron 33.94, 29.88, 25.80 y 17.58 dólares, y los 2 sin método de pago 60.79 y 29.59.
 
 **Respuesta 3 (TODO 3):** todas las filas de la tabla llevan la misma `version_modelo`. ¿Para qué guardarla en cada fila?
 
-_(tu respuesta)_
+Para saber qué modelo produjo cada tarifa cuando la tabla se lea después: si un pasajero reclama, si se reentrena el modelo, o si conviven tablas de noches distintas, cada fila dice con qué versión exacta (la huella MD5 del archivo del modelo) se calculó. Si la versión estuviera solo en un log aparte, al unir o copiar la tabla se perdería.
 
 **Respuesta 4 (TODO 4 y 5):** antes de escribir las dos pruebas, ¿qué cambio en `predecir_lote.py` haría fallar la del `TODO 4`? ¿Y la del `TODO 5`?
 
-_(tu respuesta)_
+La del TODO 4 (una predicción por viaje, mismos `id_viaje` en el mismo orden) fallaría si `predecir_lote.py` descartara viajes (por ejemplo, un `dropna()` antes de predecir) o los reordenara. La del TODO 5 (el viaje incompleto también se estima) fallaría si se sacaran los imputadores del pipeline o si el script devolviera `NaN` en la tarifa de los viajes sin pasajeros en vez de estimarla.
 
 **Lo que mostró el lote:**
 
-_(anota la versión del modelo, la tarifa más baja, la más alta, y qué tarifa recibieron los viajes sin pasajeros)_
+Versión del modelo `f439d30fa0cd` (huella MD5 de `modelo_tarifa.joblib`). Tarifa más baja 4.67 dólares, más alta 70.26 (un viaje de tarifa fija al aeropuerto). Los 4 viajes sin pasajeros recibieron 33.94 (90023), 29.88 (90024), 25.80 (90025) y 17.58 (90048) dólares; los 2 sin método de pago, 60.79 (90044) y 29.59 (90050). `pytest`: 3 passed.
 
 ## Durante el ConcepTest
 
@@ -88,19 +88,19 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). Cada 
 
 **Respuesta 1:** ¿cuántos pagos quedaron en la cola de revisión? ¿Cuántos fraudes esperarías encontrar en los 300 pagos, si la proporción es la de la Semana 11?
 
-_(tu respuesta)_
+26 pagos quedaron en la cola de revisión (umbral 0.10), encabezados por 70058 (0.9984), 70222 (0.9952) y 70063 (0.9849). En la Semana 11 el 4.92% de los pagos era fraude (295 de 6000): en 300 pagos esperaría unos 15 fraudes. La cola tiene 26 porque con el umbral 0.10 se aceptan falsas alarmas a cambio de no dejar pasar fraudes (cada fraude no detectado cuesta 40 y cada revisión 3).
 
 **Respuesta 2:** este modelo corre por lotes, una vez al día. ¿Qué pierde la empresa por no evaluar cada pago en el momento en que ocurre? ¿Qué tendría que pasar con la revisión para que eso importe?
 
-_(tu respuesta)_
+Pierde la posibilidad de frenar el pago: cuando el lote corre de madrugada, el viaje ya terminó y el cobro ya se hizo, así que la revisión solo puede intentar recuperar el dinero o bloquear la tarjeta para la próxima vez. Mientras tanto, la misma tarjeta robada puede seguir pagando viajes todo el día. Importaría si la revisión pudiera actuar antes del cobro (retener el pago, pedir otra forma de pago, verificar al cliente) o si los fraudes vinieran en ráfagas de muchos pagos seguidos con la misma tarjeta: ahí cada hora de demora son más pagos perdidos.
 
 **Respuesta 3:** la prueba de la cola de revisión arma su propia tabla de cuatro pagos con probabilidades escritas a mano, en vez de usar el modelo. ¿Qué gana la prueba con eso?
 
-_(tu respuesta)_
+La prueba sabe exactamente qué resultado esperar (los pagos 4, 2 y 3, en ese orden) sin depender del modelo, de su entrenamiento ni de `pagos_ayer.csv`: prueba solo la lógica de la cola (filtrar por el umbral incluido el límite y ordenar). Si falla, el error está en `a_revisar`, no en el modelo. Además corre en cualquier máquina, también en GitHub Actions donde no existe `modelo_fraude.joblib`, y en milisegundos.
 
 **Si terminas antes:** sube `UMBRAL` a 0.50 y vuelve a correr `puntuar_pagos.py`. ¿Cuántos pagos quedan en la cola? ¿Siguen pasando todas las pruebas? ¿Por qué?
 
-_(tu respuesta)_
+Con `UMBRAL = 0.50` quedan 13 pagos en la cola (la mitad que con 0.10). Las pruebas siguen pasando (4 passed), porque `test_cola_de_revision` llama a `a_revisar` con su propio umbral de 0.10 y su propia tabla, sin usar la constante `UMBRAL`; y las demás pruebas no miran la cola. Las pruebas revisan el código, no el valor de negocio elegido.
 
 ## Ejercicio 3: el despliegue y las pruebas de tu proyecto
 
@@ -131,15 +131,15 @@ El archivo [`.github/workflows/pruebas.yml`](../../.github/workflows/pruebas.yml
 
 **Pega el enlace a la ejecución de GitHub Actions donde pasan tus pruebas:**
 
-_(tu respuesta)_
+__ACTIONS_OK__
 
 **¿Qué patrón elegiste para tu proyecto, y qué número de latencia lo decide?**
 
-_(tu respuesta)_
+Por lotes, una vez al día. El modelo predice si el día t+3 supera el P90 del cantón; el responsable operativo lo necesita la mañana de t+1 para mover turnos, así que la predicción puede esperar del orden de **12 horas** (del cierre de t a la mañana siguiente). Hay una predicción por cantón y por día, todas conocidas de antemano (10 en la muestra, 224 en la OBT completa), y las features (conteos de t-28 a t, día de la semana y feriado de t+3) existen al cerrar el día. Detalle en [`psets/proyecto/docs/despliegue.md`](../../psets/proyecto/docs/despliegue.md); las pruebas, en [`psets/proyecto/modelado/test_pipeline_proyecto.py`](../../psets/proyecto/modelado/test_pipeline_proyecto.py) (10 pruebas).
 
 **Rompe a propósito una de tus pruebas (cambia un valor esperado), haz push y mira qué pasa en GitHub. Después arréglala. ¿Qué te dijo GitHub, y dónde lo viste?**
 
-_(tu respuesta)_
+__ACTIONS_ROTA__
 
 ## Antes de la próxima sesión
 
@@ -147,4 +147,4 @@ _(tu respuesta)_
 
 Hoy la app lee las tarifas de una tabla calculada de noche. Pero cuando un pasajero escribe un destino que no estaba reservado, no hay ninguna fila que leer. ¿Qué tendría que existir para que la app le pregunte al modelo en ese momento, y qué le mandaría?
 
-_(tu respuesta)_
+Un servicio de predicción en línea: el modelo cargado detrás de una API (por ejemplo, FastAPI con una ruta `/predecir`) que reciba el viaje en el momento, como JSON, y devuelva la tarifa en la misma respuesta. La app le mandaría lo que sabe antes del viaje: fecha y hora de inicio, zona de origen y de destino, distancia estimada, pasajeros y método de pago. El servicio tendría que calcular las mismas features del entrenamiento (`hora_sin`, `hora_cos`, `es_hora_pico`, tarifa fija, fin de semana) a partir de esos datos.

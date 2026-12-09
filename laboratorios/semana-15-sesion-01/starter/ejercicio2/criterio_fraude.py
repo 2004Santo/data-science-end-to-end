@@ -63,9 +63,7 @@ def resumen_semanal(pagos):
 def con_ajuste(resumen):
     """Agrega a una copia la columna booleana "ajustar"."""
     resumen = resumen.copy()
-    # TODO 1: ajustar es True en las semanas con recall menor que
-    # UMBRAL_AJUSTE.
-    resumen["ajustar"] = False
+    resumen["ajustar"] = resumen["recall"] < UMBRAL_AJUSTE
     return resumen
 
 
@@ -75,7 +73,8 @@ def con_retiro(resumen):
     # TODO 2: retirar es True cuando el costo estuvo en VECES_COSTO *
     # COSTO_NORMAL o mas durante SEMANAS_SEGUIDAS semanas seguidas, contando
     # la actual.
-    resumen["retirar"] = False
+    minimo = resumen["costo"].rolling(SEMANAS_SEGUIDAS).min()
+    resumen["retirar"] = minimo >= VECES_COSTO * COSTO_NORMAL
     return resumen
 
 
@@ -91,9 +90,7 @@ def grupos_a_revisar(pagos):
         falsas_alarmas=("falsa_alarma", "mean"),
     ).round(3)
     print(f"Antes del {INICIO_CAMBIO}, falsas alarmas entre los pagos legitimos: {total:.3f} del total")
-    # TODO 3: deja solo los grupos con al menos MINIMO_GRUPO pagos y con
-    # falsas_alarmas mayor que VECES_GRUPO * total.
-    return por_grupo
+    return por_grupo[(por_grupo["pagos"] >= MINIMO_GRUPO) & (por_grupo["falsas_alarmas"] > VECES_GRUPO * total)]
 
 
 def con_decision(resumen):
@@ -101,7 +98,8 @@ def con_decision(resumen):
     "mantener", con el mismo orden que el Ejercicio 1."""
     resumen = resumen.copy()
     # Retirar pesa mas que ajustar; si no hay ninguna de las dos, mantener.
-    resumen["decision"] = "mantener"
+    resumen["decision"] = np.where(resumen["retirar"], "retirar",
+                                   np.where(resumen["ajustar"], "ajustar", "mantener"))
     return resumen
 
 
@@ -112,6 +110,7 @@ def con_espera(resumen):
     resumen = resumen.copy()
     # Las semanas con madura en False pasan a "esperar"; las demas conservan
     # su decision.
+    resumen["decision"] = np.where(resumen["madura"], resumen["decision"], "esperar")
     return resumen
 
 

@@ -1,0 +1,11 @@
+# Las librerias del servicio, no las del curso. scikit-learn tiene que ser la
+# misma version con que se entreno el modelo (registrar_modelo.py corre con
+# el requirements.txt del curso: scikit-learn 1.5.2); con otra, joblib puede
+# no cargarlo o cargarlo con otro comportamiento.
+scikit-learn==1.5.2
+numpy==1.26.4
+pandas==2.2.2
+joblib==1.4.2
+fastapi==0.115.4
+uvicorn==0.32.0
+pydantic==2.9.2

@@ -30,17 +30,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué tres cosas hay que versionar en un proyecto de machine learning, y con qué herramienta versiona el autor cada una?**
 
-_(tu respuesta)_
+El código, los datos y el modelo entrenado. El código se versiona con Git; los datos y los modelos (archivos grandes) con DVC, que guarda en Git solo un archivo pequeño con la huella de cada versión y deja el contenido en un almacenamiento aparte; y los experimentos (parámetros, métricas y modelos de cada corrida) con una herramienta de seguimiento como MLflow.
 
 **¿Por qué no alcanza con Git para versionar los datos?**
 
-_(tu respuesta)_
+Porque Git está hecho para archivos de texto pequeños que cambian por líneas: con archivos de datos de cientos de MB o GB el repositorio se vuelve enorme y lento, cada versión se guarda completa, y los servicios como GitHub tienen límites de tamaño por archivo. Además, un diff línea por línea de un CSV o un binario no dice nada útil.
 
 ## Pregunta de apertura
 
 Dos compañeros reportan errores distintos para "el mismo" gradient boosting sobre los mismos datos de taxis. ¿Qué tendrías que saber de cada corrida para descubrir por qué no coinciden?
 
-_(tu respuesta)_
+De cada corrida: la versión exacta de los datos (una huella o hash del archivo), cómo se dividió en entrenamiento y prueba (la semilla o la fecha de corte), los hiperparámetros del modelo y su semilla, la versión del código y de la preparación, y las versiones de las librerías. Si todo eso coincide, el número tiene que coincidir; la primera diferencia que aparezca explica por qué no.
 
 ## Ejercicio 1: registrar cada corrida con MLflow
 
@@ -48,19 +48,25 @@ Notebook: [`starter/ejercicio1_registrar_corridas.ipynb`](./starter/ejercicio1_r
 
 **Respuesta 1 (antes de los TODO):** sin resolver, el notebook entrena los tres modelos e imprime sus errores. ¿Cuál de los dos gradient boosting tiene razón? ¿Qué parte de la salida te permite saberlo, y qué parte no?
 
-_(tu respuesta)_
+Ninguno "tiene razón": los dos números son correctos para su propia división. La salida dice el error de cada uno (1.2754 con la división 42 y 1.1867 con la del compañero), pero sin el registro no dice que las divisiones fueron distintas: el nombre del modelo y los hiperparámetros son los mismos, así que con solo la salida parecería el mismo experimento con dos resultados.
 
 **Respuesta 2 (TODO 2 y 3):** de todo lo que se puede registrar de una corrida, ¿qué crees que explica la diferencia entre los dos gradient boosting? ¿Qué parámetro esperas ver distinto en la tabla del paso 5?
 
-_(tu respuesta)_
+La división de los datos: el compañero usó otra semilla, así que sus 595 viajes de prueba son otros. En la tabla del paso 5 espero ver distinto `semilla_division` (42 contra 7); la huella de los datos y `n_estimators` deberían ser iguales.
 
 **Respuesta 3 (TODO 4):** el registro ya tiene los parámetros y las métricas. ¿Para qué guardar además el modelo entrenado?
 
-_(tu respuesta)_
+Para poder usarlo y verificarlo sin volver a entrenar: cargarlo para servir predicciones, comprobar que reproduce la métrica registrada, compararlo con otro modelo sobre datos nuevos, o volver a una versión anterior si la nueva falla. Las métricas y los parámetros describen el modelo; el artefacto es el modelo.
 
 **Lo que mostró la tabla del paso 5:**
 
-_(anota el error en prueba, la semilla de la división y la huella de los datos de cada corrida)_
+| Corrida | Error en prueba | Semilla de división | Huella de los datos |
+|---|---|---|---|
+| gradient boosting (compañero) | 1.1867 | 7 | 4800204d50c0 |
+| gradient boosting | 1.2754 | 42 | 4800204d50c0 |
+| bosque aleatorio | 1.2989 | 42 | 4800204d50c0 |
+
+Mismos datos (misma huella) y mismos hiperparámetros: la única diferencia entre los dos gradient boosting es la semilla de la división.
 
 ## Durante el ConcepTest
 
@@ -82,19 +88,19 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_comparar_y_elegir.ipynb`](./sta
 
 **Respuesta 1:** ¿qué modelo quedó primero en el registro, y por cuánto le gana al segundo?
 
-_(tu respuesta)_
+La red neuronal, con 1.1695 en prueba, le gana al gradient boosting (1.2754) por 0.1058. Siguen el bosque (1.2989), Ridge (2.5565) y la línea base (12.5308).
 
 **Respuesta 2:** el paso 5 carga el modelo ganador desde el registro y vuelve a calcular su error. ¿Qué te garantiza que coincida con el número registrado? ¿Qué no te garantiza sobre ese modelo?
 
-_(tu respuesta)_
+Garantiza que el artefacto guardado es el mismo modelo que produjo la métrica, y que con los mismos datos de prueba da el mismo número (1.169505 registrado y reproducido): el registro es consistente y el modelo se puede recuperar. No garantiza que el modelo sea bueno con viajes nuevos, que la diferencia con el segundo no sea suerte de esta división de 595 viajes, ni que los datos de producción se parezcan a los de prueba.
 
 **Respuesta 3:** si mañana alguien cambia una fila de `viajes_features.csv` y vuelve a entrenar, ¿cómo lo notarías mirando solo el registro?
 
-_(tu respuesta)_
+Por la huella de los datos: cambiar una fila cambia el hash MD5 del archivo, así que la corrida nueva tendría un `huella_datos` distinto del de las corridas anteriores. Sin esa huella, solo vería que la métrica cambió, sin saber por qué.
 
 **Si terminas antes:** abre la interfaz de MLflow (pestaña **Ports**, puerto 5050), entra al experimento `tarifa-taxis-comparacion`, selecciona las cinco corridas y compáralas lado a lado con **Compare**. Además del error, ¿qué te dice el registro de la red neuronal que no te diría una tabla escrita a mano?
 
-_(tu respuesta)_
+Todos sus hiperparámetros, incluso los que no escribí (función de activación `relu`, optimizador `adam`, `alpha`, tasa de aprendizaje, tamaño de lote, tolerancia), la semilla de la división, la huella de los datos, cuánto tardó en entrenar (unos 4 s, contra 0.16 s del gradient boosting) y el modelo entrenado como artefacto descargable. Una tabla a mano tendría solo el error.
 
 ## Ejercicio 3: el registro de tu proyecto
 
@@ -119,11 +125,15 @@ La tabla de corridas de tu experimento, exportada con `mlflow.search_runs(...).t
 
 **¿Qué modelo elegiste como final? Escribe su `run_id` y los números del registro que sostienen la decisión.**
 
-_(tu respuesta)_
+Notebook: [`psets/proyecto/modelado/experimentos_proyecto.ipynb`](../../psets/proyecto/modelado/experimentos_proyecto.ipynb); tabla: `corridas_proyecto.csv`.
+
+El gradient boosting, `run_id` `25974711373b49809bf4d0f2df9654a5` (etiqueta `candidato` = `final`; el `run_id` es del servidor local, en otro servidor será otro). Números del registro, AP en prueba: gradient boosting 0.1408, red neuronal 0.1397, logística 0.1246, línea base 0.0637. El gradient boosting queda primero y entrena en 1.5 s contra 5.0 s de la red; su modelo cargado desde el registro reproduce 0.140780 exacto. La diferencia con la red es de 0.001, muy chica, así que el desempate es el tiempo y la explicabilidad (importancias por columna).
 
 **Si otra persona clona tu repositorio, ¿qué necesita para obtener exactamente el mismo número? ¿Qué de eso quedó registrado en MLflow y qué no?**
 
-_(tu respuesta)_
+Necesita el mismo código (`pipeline_proyecto.py` y el notebook en el mismo commit), el mismo archivo de datos (`data/processed/obt_emergencias_muestra.csv`, que no está en Git), la misma fecha de corte y la misma forma de construir la etiqueta, los mismos hiperparámetros y semillas, y las mismas versiones de las librerías (`requirements.txt`).
+
+Quedó en MLflow: los hiperparámetros, la fecha de corte, la huella de los datos (`43aade0fff52`), las filas de entrenamiento y prueba, las métricas y el modelo entrenado. No quedó: el archivo de datos en sí (solo su huella; hay que conseguirlo aparte), el commit del código y las versiones de las librerías (MLflow guarda un `requirements.txt` junto al modelo, pero no lo uso para reproducir), y el registro mismo, que vive en `.mlflow/` y no se sube a Git.
 
 ## Antes de la próxima sesión
 
@@ -131,4 +141,4 @@ _(tu respuesta)_
 
 Hoy elegiste el modelo con menor error sobre los 595 viajes de prueba. ¿Cuánto cambiaría ese error si la división hubiera sido otra? ¿Lo viste en algún lado del registro?
 
-_(tu respuesta)_
+No sé cuánto cambiaría, y el registro no lo muestra: cada corrida mide una sola división de 595 viajes. Lo único que se vio fue la corrida del compañero, con otra semilla: el mismo gradient boosting pasó de 1.2754 a 1.1867, una diferencia (0.09) del mismo tamaño que la que separa a la red del gradient boosting. Para saberlo habría que repetir la evaluación con varias divisiones (validación cruzada).
