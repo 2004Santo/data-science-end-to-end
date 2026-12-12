@@ -1,0 +1,22 @@
+# Credenciales
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Datos y artefactos locales
+data/
+mlruns/
+mlartifacts/
+
+# Sistema
+.DS_Store
+
+# Proyecto final
+proyecto_final/.env
+proyecto_final/data/
+proyecto_final/.venv/
