@@ -105,7 +105,7 @@ Responde las preguntas de cada sección del notebook. Para cada problema encontr
 
 **Ruta de tu notebook de diagnóstico en tu fork:**
 
-[`psets/proyecto/calidad/diagnostico_proyecto.ipynb`](../../psets/proyecto/calidad/diagnostico_proyecto.ipynb). Analiza seis meses de muestra (1840 filas). No hay duplicados ni faltantes visibles, pero sí 11 días sin registro guardados como 0: 7 de Cuenca en mayo de 2022 y 4 de La Concordia en abril y mayo de 2026. Además, los códigos de cantón pierden el cero inicial si se leen como número.
+[`semana-07-sesion-01/proyecto/calidad/diagnostico_proyecto.ipynb`](../semana-07-sesion-01/proyecto/calidad/diagnostico_proyecto.ipynb). Analiza seis meses de muestra (1840 filas). No hay duplicados ni faltantes visibles, pero sí 11 días sin registro guardados como 0: 7 de Cuenca en mayo de 2022 y 4 de La Concordia en abril y mayo de 2026. Además, los códigos de cantón pierden el cero inicial si se leen como número.
 
 ## Antes de la próxima sesión
 

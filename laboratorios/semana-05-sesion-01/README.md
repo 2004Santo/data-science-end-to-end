@@ -109,7 +109,7 @@ Carga el archivo real que tu pipeline orquestado (Semana 4, Sesión 1) genera pa
 
 Reemplaza el nombre del archivo `.duckdb`, la ruta de tu CSV (o el formato que tu proyecto genere) y el nombre de la tabla.
 
-`ecu911.duckdb` y la tabla `raw_emergencias`. El script es [`psets/proyecto/warehouse/construir_warehouse.py`](../../psets/proyecto/warehouse/construir_warehouse.py). Carga el archivo ya limpio de `data/processed/`, y declara los códigos de cantón como texto, porque `read_csv_auto` los leería como número y perdería el cero inicial.
+`ecu911.duckdb` y la tabla `raw_emergencias`. El script es [`semana-07-sesion-01/proyecto/warehouse/construir_warehouse.py`](../semana-07-sesion-01/proyecto/warehouse/construir_warehouse.py). Carga el archivo ya limpio de `data/processed/`, y declara los códigos de cantón como texto, porque `read_csv_auto` los leería como número y perdería el cero inicial.
 
 ### Paso 2: primera consulta, cuántas filas cargaste (5 minutos)
 

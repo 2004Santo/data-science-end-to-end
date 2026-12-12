@@ -121,11 +121,11 @@ Conclusión: batch. Tener streaming sobre un archivo mensual no adelanta nada. C
 
 Reemplaza el tópico y los eventos de ejemplo por al menos un evento representativo de tu propio proyecto.
 
-Tópico `ecu911.cierre_diario`. Seis eventos, uno por cantón al cerrar el día: Cuenca, Quito y Nangaritza, con sus conteos reales del 29 y 30 de agosto de 2026. Por ejemplo, `{"cod_canton": "1701", "canton": "QUITO", "fecha": "2026-08-29", "n_emergencias": 2480}`. Está en [`productor.py`](../../psets/proyecto/procesamiento/productor.py).
+Tópico `ecu911.cierre_diario`. Seis eventos, uno por cantón al cerrar el día: Cuenca, Quito y Nangaritza, con sus conteos reales del 29 y 30 de agosto de 2026. Por ejemplo, `{"cod_canton": "1701", "canton": "QUITO", "fecha": "2026-08-29", "n_emergencias": 2480}`. Está en [`productor.py`](../semana-07-sesion-01/proyecto/procesamiento/productor.py).
 
 ### Paso 3: escribe tu consumidor y confirma que recibe lo publicado (8 minutos)
 
-Recibió los 6 eventos y comparó cada uno con el percentil 90 de su cantón para ese día de la semana. Hubo un aviso: `ALTA DEMANDA: NANGARITZA cerro 2026-08-29 con 4 emergencias (P90 3.0)`. Quito, con 2480, quedó debajo de su límite (2870.2). Muestra también un problema conocido del proyecto: en un cantón tan chico, una emergencia más ya cuenta como alta demanda. Está en [`consumidor.py`](../../psets/proyecto/procesamiento/consumidor.py).
+Recibió los 6 eventos y comparó cada uno con el percentil 90 de su cantón para ese día de la semana. Hubo un aviso: `ALTA DEMANDA: NANGARITZA cerro 2026-08-29 con 4 emergencias (P90 3.0)`. Quito, con 2480, quedó debajo de su límite (2870.2). Muestra también un problema conocido del proyecto: en un cantón tan chico, una emergencia más ya cuenta como alta demanda. Está en [`consumidor.py`](../semana-07-sesion-01/proyecto/procesamiento/consumidor.py).
 
 ## Al terminar
 

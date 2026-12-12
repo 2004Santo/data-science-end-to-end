@@ -22,6 +22,19 @@ Si te falta alguno, ese es tu primer bloqueo: resuélvelo antes de seguir, no lo
 
 Si trabajas en el Codespace, ábrelo para esta sesión con una máquina de 4 núcleos ("Change machine type"): Kestra, tu base de datos y, si tu proyecto lo usa, Redpanda corren al mismo tiempo. Kestra queda en el puerto 8080 y pgAdmin en el 8085, así que pueden estar levantados juntos.
 
+**Dónde están mis archivos.** La cadena que verifiqué está en [`proyecto/`](./proyecto/), dentro de esta carpeta y no en `psets/proyecto/`, para separar los laboratorios de los PSets, que hicimos en grupo. Los comandos para correrla de principio a fin están en [`proyecto/README.md`](./proyecto/README.md).
+
+| Etapa | Archivos |
+|---|---|
+| 1. Contenedor | [`Dockerfile`](./proyecto/Dockerfile), [`requirements.txt`](./proyecto/requirements.txt), [`ingesta/ingesta.py`](./proyecto/ingesta/ingesta.py) |
+| 2. Infraestructura | [`infra/docker-compose.yml`](./proyecto/infra/docker-compose.yml) |
+| 3. Orquestación | [`orquestacion/flow_proyecto.yml`](./proyecto/orquestacion/flow_proyecto.yml) |
+| 4. Calidad | [`calidad/diagnostico_proyecto.ipynb`](./proyecto/calidad/diagnostico_proyecto.ipynb), [`calidad/limpiar.py`](./proyecto/calidad/limpiar.py) |
+| 5. Warehouse | [`warehouse/construir_warehouse.py`](./proyecto/warehouse/construir_warehouse.py) |
+| 6. Modelado con dbt | [`warehouse/dbt/models/staging/schema.yml`](./proyecto/warehouse/dbt/models/staging/schema.yml), [`warehouse/dbt/models/intermedia/int_demanda_relativa.sql`](./proyecto/warehouse/dbt/models/intermedia/int_demanda_relativa.sql), [`warehouse/dbt/models/marts/marts_demanda_por_dia_semana.sql`](./proyecto/warehouse/dbt/models/marts/marts_demanda_por_dia_semana.sql) |
+| 7. Batch | [`procesamiento/job_spark.py`](./proyecto/procesamiento/job_spark.py) |
+| 8. Streaming | [`procesamiento/productor.py`](./proyecto/procesamiento/productor.py), [`procesamiento/consumidor.py`](./proyecto/procesamiento/consumidor.py) |
+
 ## La cadena y el criterio de "funciona de principio a fin"
 
 Cada etapa debe entregar exactamente lo que la siguiente espera recibir, no una versión aproximada. Ese es el criterio que estás verificando en cada casilla: no "¿corre el comando sin error?", sino "¿el archivo o la tabla que produce esta etapa es el mismo que la siguiente etapa lee de verdad?".

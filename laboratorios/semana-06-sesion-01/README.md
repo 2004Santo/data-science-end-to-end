@@ -105,7 +105,7 @@ Elige una transformación de pandas que ya escribiste sobre el archivo históric
 
 Reemplaza la ruta del archivo histórico real de tu proyecto.
 
-`data/processed/emergencias_limpias.csv`, el mismo archivo limpio que carga el warehouse. Spark leyó 1840 filas en una partición. El job es [`psets/proyecto/procesamiento/job_spark.py`](../../psets/proyecto/procesamiento/job_spark.py). Escribí el esquema en vez de inferirlo, para conservar el cero inicial de los códigos de cantón.
+`data/processed/emergencias_limpias.csv`, el mismo archivo limpio que carga el warehouse. Spark leyó 1840 filas en una partición. El job es [`semana-07-sesion-01/proyecto/procesamiento/job_spark.py`](../semana-07-sesion-01/proyecto/procesamiento/job_spark.py). Escribí el esquema en vez de inferirlo, para conservar el cero inicial de los códigos de cantón.
 
 ### Paso 2: reescribe tu transformación (10 minutos)
 

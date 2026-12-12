@@ -118,7 +118,7 @@ Usa el mismo patrón de los Ejercicios 1 y 2, aplicado a la ingesta de tu proyec
 
 Confirma con `docker images` que la imagen de tu proyecto existe en tu máquina (si no, vuelve a construirla con `docker build -t <nombre>:<tag> .`). Completa `id`, `namespace`, `containerImage` con el nombre y el tag de tu imagen, y el comando que corre tu script con la ruta completa de su `WORKDIR` (por ejemplo, `python /app/ingesta.py`): Kestra corre los comandos en su propia carpeta de trabajo, no en la de tu imagen. `pullPolicy: NEVER` le dice a Kestra que use la imagen local en vez de buscarla en Docker Hub.
 
-`id: ingesta_emergencias`, `namespace: proyecto.ecu911`, imagen `ecu911-ingesta:1.0` con `pullPolicy: NEVER`, y el comando `python /app/ingesta.py`. El flow está en [`psets/proyecto/orquestacion/flow_proyecto.yml`](../../psets/proyecto/orquestacion/flow_proyecto.yml). El contenedor se une a la red `ecu911`, donde está Postgres, y lee la clave del KV store de Kestra, no del archivo.
+`id: ingesta_emergencias`, `namespace: proyecto.ecu911`, imagen `ecu911-ingesta:1.0` con `pullPolicy: NEVER`, y el comando `python /app/ingesta.py`. El flow está en [`semana-07-sesion-01/proyecto/orquestacion/flow_proyecto.yml`](../semana-07-sesion-01/proyecto/orquestacion/flow_proyecto.yml). El contenedor se une a la red `ecu911`, donde está Postgres, y lee la clave del KV store de Kestra, no del archivo.
 
 ### Paso 2: decide el retry (5 minutos)
 

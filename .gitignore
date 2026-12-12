@@ -57,4 +57,4 @@ modelo_version.txt
 
 # Salidas de los jobs de Spark: se regeneran al correr
 laboratorios/semana-06-sesion-01/starter/resumen_*/
-psets/proyecto/procesamiento/resultado_*/
+laboratorios/semana-07-sesion-01/proyecto/procesamiento/resultado_*/

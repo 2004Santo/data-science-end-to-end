@@ -1,0 +1,59 @@
+# El flow de la ingesta del proyecto. Corre la imagen ecu911-ingesta:1.0
+# (Dockerfile de laboratorios/semana-07-sesion-01/proyecto/) y deja cada mes en el Postgres de infra/.
+#
+# La fuente llega como archivo del namespace, y la clave de Postgres, del KV
+# store del namespace: no esta escrita aqui. Como subir las dos cosas: seccion
+# "Como correr el pipeline de datos" de laboratorios/semana-07-sesion-01/proyecto/README.md.
+
+id: ingesta_emergencias
+namespace: proyecto.ecu911
+
+inputs:
+  - id: mes
+    type: STRING
+    required: false
+    description: Mes a cargar (AAAA-MM). Vacio, el mes anterior a la fecha de la ejecucion.
+
+# Un mes a la vez: un backfill de varios meses no levanta varios contenedores
+# juntos.
+concurrency:
+  limit: 1
+  behavior: QUEUE
+
+tasks:
+  - id: ingestar_mes
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: ecu911-ingesta:1.0
+    taskRunner:
+      type: io.kestra.plugin.scripts.runner.docker.Docker
+      pullPolicy: NEVER
+      # La red de infra/docker-compose.yml: ahi la base se llama "postgres".
+      networkMode: ecu911
+    namespaceFiles:
+      enabled: true
+    env:
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_DATABASE: ecu911
+      PG_USER: ecu911
+      PG_PASSWORD: "{{ kv('PG_PASSWORD') }}"
+      FUENTE: obt_emergencias_muestra.csv
+    # Lo que falla de forma pasajera es la conexion (la base reiniciandose, la
+    # red): se resuelve en minutos. Un mes que todavia no se publica no se
+    # arregla reintentando, sino con un backfill cuando aparezca.
+    retry:
+      type: constant
+      maxAttempts: 3
+      interval: PT1M
+    commands:
+      - echo "Procesando datos para {{ trigger.date ?? execution.startDate }}"
+      - python /app/ingesta.py --mes "{{ inputs.mes ?? '' }}" --fecha "{{ trigger.date ?? execution.startDate }}"
+
+# La fuente es mensual: el ECU 911 publica cada mes despues de que termina. El
+# dia 10 deja margen para esa publicacion; correr todos los dias volveria a
+# cargar el mismo archivo.
+triggers:
+  - id: dia_10_de_cada_mes
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "0 6 10 * *"
+    timezone: America/Guayaquil

@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: stg_emergencias
+    description: Emergencias del ECU 911 por canton y dia, desde el archivo limpio.
+    columns:
+      - name: id_canton_dia
+        description: Codigo DPA del canton y fecha (AAAAMMDD). Identifica cada fila.
+        tests:
+          - unique
+          - not_null
+      - name: cod_canton
+        description: Codigo DPA del INEC, 4 digitos con cero inicial.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_cantones')
+              field: cod_canton
+      - name: fecha
+        description: Dia calendario en hora de Ecuador (UTC-5), de 00:00 a 23:59.
+        tests:
+          - not_null
+      - name: n_emergencias
+        description: >
+          Incidentes registrados por el ECU 911 en el canton ese dia, de todos
+          los servicios. 0 es un dia sin incidentes; vacio es un dia sin
+          registro (es_sin_registro).
+
+  - name: stg_cantones
+    description: Los cantones de la muestra, con su provincia.
+    columns:
+      - name: cod_canton
+        tests:
+          - unique
+          - not_null

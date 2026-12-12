@@ -116,7 +116,7 @@ Usa el mismo patrón de los Ejercicios 1 y 2 (staging, intermedia, marts), aplic
 
 Renombra `models/staging/stg_TODO.sql` a `stg_<tu_tabla>.sql`, selecciona las columnas de tu tabla cruda, y agrega al menos una prueba (`unique` o `not_null`) en `schema.yml` sobre la columna que identifica cada fila.
 
-[`stg_emergencias`](../../psets/proyecto/warehouse/dbt/models/staging/stg_emergencias.sql), una fila por cantón y día, y `stg_cantones`, una por cantón. Las pruebas: `unique` y `not_null` sobre `id_canton_dia` (el código del cantón y la fecha), que falla si un mes se carga dos veces; `unique` y `not_null` sobre `stg_cantones.cod_canton`; y `relationships` entre las dos, para que ningún día quede sin su cantón.
+[`stg_emergencias`](../semana-07-sesion-01/proyecto/warehouse/dbt/models/staging/stg_emergencias.sql), una fila por cantón y día, y `stg_cantones`, una por cantón. Las pruebas: `unique` y `not_null` sobre `id_canton_dia` (el código del cantón y la fecha), que falla si un mes se carga dos veces; `unique` y `not_null` sobre `stg_cantones.cod_canton`; y `relationships` entre las dos, para que ningún día quede sin su cantón.
 
 ### Paso 2: intermedia y marts (13 minutos)
 

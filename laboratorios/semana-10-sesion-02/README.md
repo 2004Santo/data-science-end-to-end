@@ -117,13 +117,13 @@ Elige 10 filas de tu conjunto de prueba y escribe un prompt con algunas filas de
 
 Una tabla con las tres opciones (métrica, costo, explicabilidad) y un párrafo que diga cuál usarías en tu proyecto y por qué, con los números de tu tabla.
 
-Notebook: [`psets/proyecto/modelado/comparar_proyecto.ipynb`](../../psets/proyecto/modelado/comparar_proyecto.ipynb).
+Notebook: [`proyecto/comparar_proyecto.ipynb`](./proyecto/comparar_proyecto.ipynb), con las tres opciones ya medidas. Importa `pipeline_proyecto.py`: para volver a correrlo, copia el notebook y `respuestas_llm_proyecto.txt` a `psets/proyecto/modelado/`.
 
 | | AP en prueba (4240 filas) | AP / Brier en 10 filas | Costo | Explicabilidad |
 |---|---|---|---|---|
 | Gradient boosting | 0.1408 | 0.582 / 0.349 | 2.6 s para entrenar; predecir es gratis | Importancias por columna, árboles inspeccionables |
 | Red neuronal (64 neuronas) | 0.1397 | 0.560 / 0.339 | 6.1 s para entrenar, 1665 parámetros | Casi nula |
-| LLM (prompt con 40 ejemplos) | no se puede medir sobre 4240 | 0.678 / 0.307 (Claude Opus 5.5, respuestas en `respuestas_llm_proyecto.txt`) | ~934 tokens por prompt de 10 cantones; 221 cantones al día ≈ 2.58 dólares al mes de entrada | Texto libre, sin garantía |
+| LLM (prompt con 40 ejemplos) | no se puede medir sobre 4240 | 0.678 / 0.307 (Claude Opus 5.5, respuestas en [`proyecto/respuestas_llm_proyecto.txt`](./proyecto/respuestas_llm_proyecto.txt)) | ~934 tokens por prompt de 10 cantones; 221 cantones al día ≈ 2.58 dólares al mes de entrada | Texto libre, sin garantía |
 
 En las 10 filas el LLM quedó mejor que los dos modelos, pero con 4 casos positivos un solo cantón cambia el orden, y sus probabilidades van de 0.07 a 0.17: con umbral 0.5 ninguno de los tres detecta un caso (6 aciertos de 10, los 6 negativos). Parte de la ventaja en Brier viene de la muestra: tiene 40% de casos positivos, cuando en la prueba completa son el 6%, y eso favorece a quien responde con probabilidades más altas. No alcanza para elegirlo.
 

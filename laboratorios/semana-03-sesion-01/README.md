@@ -122,7 +122,7 @@ Usa el mismo patrón de los Ejercicios 1 y 2, aplicado al ambiente de tu proyect
 
 Lista las librerías externas que tu proyecto necesita (lo que normalmente instalarías con `pip install`). Si todavía no tienes un `requirements.txt`, créalo ahora con esa lista, en `psets/proyecto/`, al lado del Dockerfile. Fija la versión de cada librería (`pandas==2.2.2`, no solo `pandas`), como el `requirements.txt` de la raíz del repositorio: sin versión, la imagen que construyas en un mes puede traer una librería distinta de la que probaste hoy.
 
-Lo que necesita la ingesta, en [`psets/proyecto/requirements.txt`](../../psets/proyecto/requirements.txt):
+Lo que necesita la ingesta, en [`semana-07-sesion-01/proyecto/requirements.txt`](../semana-07-sesion-01/proyecto/requirements.txt):
 
 ```
 pandas==2.2.2
@@ -145,7 +145,7 @@ docker run <con -v si tu proyecto usa datos> <nombre-de-tu-proyecto>
 
 Confirma que el resultado dentro del contenedor coincide con correr tu código directamente en tu máquina.
 
-Construí [`psets/proyecto/Dockerfile`](../../psets/proyecto/Dockerfile) con `docker build -t ecu911-ingesta:1.0 .` y corrí la ingesta de seis meses de muestra dentro del contenedor y directamente con Python 3.11 en mi máquina, cada una contra una base vacía. Las dos cargaron 1840 filas, y los CSV exportados son idénticos (mismo MD5, `303a03e5…`). El volumen que hace falta es el de la fuente, en solo lectura; el resultado queda en Postgres. La única diferencia es la dirección de la base: `postgres:5432` dentro de la red de Docker y `localhost:5433` desde mi máquina, y por eso va en variables de ambiente.
+Construí [`semana-07-sesion-01/proyecto/Dockerfile`](../semana-07-sesion-01/proyecto/Dockerfile) con `docker build -t ecu911-ingesta:1.0 .` y corrí la ingesta de seis meses de muestra dentro del contenedor y directamente con Python 3.11 en mi máquina, cada una contra una base vacía. Las dos cargaron 1840 filas, y los CSV exportados son idénticos (mismo MD5, `303a03e5…`). El volumen que hace falta es el de la fuente, en solo lectura; el resultado queda en Postgres. La única diferencia es la dirección de la base: `postgres:5432` dentro de la red de Docker y `localhost:5433` desde mi máquina, y por eso va en variables de ambiente.
 
 ## Antes de la próxima sesión
 
