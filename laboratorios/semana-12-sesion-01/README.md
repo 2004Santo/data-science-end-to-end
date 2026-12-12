@@ -72,15 +72,15 @@ Versión del modelo `f439d30fa0cd` (huella MD5 de `modelo_tarifa.joblib`). Tarif
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: lote o en línea se decide por cuánto puede esperar la decisión y si los casos se conocen de antemano, no por cuál es más moderno.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Los 60 viajes reservados se conocen la noche anterior, así que basta con estimarlos una vez y dejar la tabla lista. Es más simple, se puede revisar antes de publicar y, si falla, se vuelve a correr. Mi proyecto es igual: una alerta por cantón al día, con horas de margen.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición si el pasajero pidiera el viaje en el momento: ese caso no existe la noche anterior y necesita una respuesta en línea.
 
 ## Ejercicio 2: la cola de revisión de fraude
 

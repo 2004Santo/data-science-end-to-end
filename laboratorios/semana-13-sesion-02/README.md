@@ -79,15 +79,15 @@ El servicio estuvo perfecto todo el mes; el modelo, desde el 16, no.
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: un servicio sano no significa un modelo sano. Hay que medir las dos cosas, y la segunda necesita la verdad.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+En noviembre el servicio respondió 1159 peticiones con 0 errores de servidor y una latencia p95 de 4 ms, mientras el MAE pasaba de 1.18 a 4.29. Ninguna métrica del servicio lo mostró. Solo se vio al unir cada predicción con la tarifa cobrada.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición si la verdad nunca llegara: entonces habría que vigilar señales indirectas, como la distribución de las entradas y de las predicciones.
 
 ## Ejercicio 2: el fraude, cuando la verdad tarda tres semanas
 

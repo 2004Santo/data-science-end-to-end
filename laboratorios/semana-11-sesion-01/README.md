@@ -72,15 +72,15 @@ Mismos datos (misma huella) y mismos hiperparámetros: la única diferencia entr
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: un resultado solo se puede reproducir si quedaron registrados el código, los datos, los parámetros y la división; guardar solo la métrica no alcanza.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Dos corridas con los mismos hiperparámetros pueden dar errores distintos si cambió el archivo de datos o la semilla. Por eso en mi proyecto cada corrida guarda la huella del archivo y la fecha de corte, y al volver a cargar el modelo final la AP salió igual (0.1408).
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición en una prueba rápida que voy a botar; si el número llega a un reporte, tiene que estar registrado.
 
 ## Ejercicio 2: comparar con evidencia y elegir
 

@@ -65,15 +65,15 @@ Viaje Midtown → JFK Airport (2026-11-05 08:30, 26.4 km, 2 pasajeros, tarjeta):
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: registrar una versión no es ponerla en producción; producción es un alias que se mueve, y cada predicción debe decir qué versión la calculó.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Al mover el alias de la versión 2 a la 1, el servicio siguió respondiendo con la 2 hasta que lo reinicié. Si solo se mira el registro, se creería que ya cambió. Con `version_modelo` en la respuesta se sabe qué modelo produjo cada tarifa, y volver atrás es mover el alias, no reentrenar.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición si el servicio consultara el alias en cada petición: el cambio sería inmediato, a cambio de depender del registro para responder.
 
 ## Ejercicio 2: el ciclo de vida del modelo de fraude
 

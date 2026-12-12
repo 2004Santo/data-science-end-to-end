@@ -63,23 +63,23 @@ Paso 4: MAE 1.2754, RMSE 1.9213, 4.37% de viajes subestimados en más de 20%.
 
 **ConcepTest 1. Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: la validación tiene que imitar el uso real. Si el modelo predice el futuro, se entrena con el pasado y se valida con lo que viene después.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+En mi proyecto, con pliegues al azar la AP fue 0.235; con pliegues temporales, 0.161, y en la prueba real, 0.141. La división al azar mezcla días vecinos y muestra un desempeño que no se va a repetir.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición si cada fila fuera independiente de las demás y del tiempo: ahí una división al azar, estratificada si la clase es poco frecuente, es válida.
 
 **ConcepTest 2. Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: con clases desbalanceadas la accuracy engaña, y el umbral se elige por el costo de cada error, no por costumbre en 0.5.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Nunca predecir fraude tiene 95% de accuracy y 0 de recall. Con 40 dólares por fraude perdido y 3 por falsa alarma, el umbral 0.1 costó 5546 dólares y el 0.5, 6402. Si la falsa alarma costara 20, convendría el 0.5: el umbral depende del costo, no del modelo.
 
 ## Ejercicio 2: el 95% que no detecta nada
 

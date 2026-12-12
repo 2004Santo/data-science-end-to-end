@@ -74,15 +74,15 @@ Midtown → JFK Airport, 26.4 km, 2 pasajeros, tarjeta, 2026-11-05 08:30: `{"tar
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: el servicio tiene que calcular las features con el mismo código del entrenamiento y rechazar las entradas inválidas antes del modelo.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Si el servicio calcula la hora pico con otras horas, responde 200 con una tarifa mala y nadie se entera. Importar la misma función evita esa diferencia. Y responder 200 no prueba nada: sin resolver el ejercicio, el servicio devolvía 0.0 para cualquier viaje y las tres pruebas pasaban.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición si el cálculo tuviera que vivir en otro lenguaje; ahí haría falta una prueba que compare los dos resultados con los mismos casos.
 
 ## Ejercicio 2: el fraude, en el momento del pago
 

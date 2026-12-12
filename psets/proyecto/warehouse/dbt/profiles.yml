@@ -1,0 +1,8 @@
+# El mismo .duckdb que deja construir_warehouse.py. dbt corre desde
+# warehouse/dbt/ y el archivo queda en warehouse/: por eso la ruta empieza con ../
+ecu911_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../ecu911.duckdb

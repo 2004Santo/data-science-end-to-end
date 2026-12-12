@@ -1,0 +1,45 @@
+# Infraestructura del proyecto: el Postgres donde se acumula la ingesta, y la
+# ingesta misma. Antes de levantarla: cp .env.example .env y cambia la clave.
+#
+#   docker compose up -d postgres
+#   docker compose run --rm ingesta                                  los seis meses de muestra
+#   docker compose run --rm ingesta python ingesta.py --mes 2026-08  un mes
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?copia .env.example a .env y define PG_PASSWORD}
+      POSTGRES_DB: ${PG_DATABASE}
+    ports:
+      # 5433 en la maquina: el 5432 lo usa el Postgres del laboratorio de la
+      # Semana 3. Entre contenedores el puerto sigue siendo 5432.
+      - "${PG_PUERTO_LOCAL:-5433}:5432"
+    volumes:
+      - datos_ecu911:/var/lib/postgresql/data
+
+  ingesta:
+    build: ..
+    image: ecu911-ingesta:1.0
+    # Solo corre cuando se pide (docker compose run): no arranca con "up".
+    profiles: ["ingesta"]
+    environment:
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DATABASE: ${PG_DATABASE}
+      PG_USER: ${PG_USER}
+      PG_PASSWORD: ${PG_PASSWORD}
+    volumes:
+      - ../../../data/processed:/fuente:ro
+      - ../data/raw:/datos/raw
+    depends_on:
+      - postgres
+
+volumes:
+  datos_ecu911:
+
+# Con nombre fijo, para que el contenedor que lanza Kestra se una a la misma
+# red y encuentre la base como "postgres".
+networks:
+  default:
+    name: ecu911

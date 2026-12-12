@@ -77,15 +77,15 @@ Desde el 16 de noviembre, 1 de cada 2 pasajeros paga más de 20% sobre la tarifa
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: se comunica la conclusión y la decisión que se pide, en las unidades de quien escucha; la métrica técnica la sostiene, no la reemplaza.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+"El MAE subió de 1.18 a 4.29" le sirve al equipo de datos. A la gerente le sirve "1 de cada 2 pasajeros paga más de 20% sobre lo que le mostramos", porque con eso decide. El número es el mismo; cambia qué se puede hacer con él. Las limitaciones van en las dos versiones.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición si la audiencia fuera la que va a corregir el modelo: ahí el detalle técnico va primero.
 
 ## Ejercicio 2: el fraude, en dólares
 

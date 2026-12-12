@@ -61,15 +61,15 @@ No. El IQR solo dice que un valor es poco común, no que esté mal. Lo averiguo 
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: un valor atípico se investiga antes de quitarlo; ser raro no es lo mismo que estar mal.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+La regla del IQR marcó 334 viajes y solo 15 eran errores (la tarifa de 999.99). Otros 302 eran la tarifa fija de 70 dólares entre JFK y Manhattan. Si los hubiera borrado todos, el modelo no habría visto nunca una de las reglas de precio más claras del dataset.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición si los atípicos no tuvieran nada en común y no hubiera forma de explicarlos; aun así los marcaría antes de borrarlos.
 
 ## Ejercicio 2: relaciones entre variables
 

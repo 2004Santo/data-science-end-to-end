@@ -61,15 +61,15 @@ El árbol limitado y el bosque quedan casi empatados en prueba; el bosque tarda 
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: un modelo se elige por su error en datos que no vio y por su brecha, nunca por su error de entrenamiento.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+El árbol sin límite tuvo 0.0029 de error en entrenamiento y 1.70 en prueba; limitado a profundidad 8, 1.01 y 1.27. El que parecía perfecto era el peor de los dos. Limitar o regularizar empeora un poco el entrenamiento a cambio de funcionar con viajes nuevos.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición si al limitar el árbol subieran los dos errores: eso sería subajuste, y habría que darle más flexibilidad.
 
 ## Ejercicio 2: regularizar una regresión que se sobreajusta
 

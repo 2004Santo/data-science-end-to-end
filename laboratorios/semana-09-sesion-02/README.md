@@ -67,15 +67,15 @@ Espero que cambie muy poco, porque con miles de viajes la mediana y la media cas
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: todo lo que se aprende de los datos (medianas, medias, categorías) se aprende solo con el entrenamiento, después de dividir.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+En el Ejercicio 1 el error con fuga fue 2.5375 y sin fuga, 2.5373. Que el número casi no cambie no vuelve correcto el procedimiento: con menos filas, o con una columna más informativa, la diferencia sería grande, y no habría forma de saberlo mirando el resultado. Con un `Pipeline` el error no se puede cometer por descuido.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición solo para pasos que no aprenden nada de los datos, como extraer la hora de una fecha: esos pueden ir antes de dividir.
 
 ## Ejercicio 2: el pipeline completo
 

@@ -52,15 +52,15 @@ Ese día se ejecuta el retiro planificado: el equipo avisa al responsable del pr
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: el criterio de retirada se escribe antes de necesitarlo, con una métrica, un umbral, un plazo y un responsable; y se mira también por grupos.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Con la regla escrita, el script dijo `ajustar` en la semana del 16 de noviembre y `retirar` en la del 23, sin discutirlo en plena crisis. El promedio también esconde cosas: antes del aumento, 4.4% de los pasajeros pagaba de más en total, pero en Harlem era el 10.3%.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición si el daño fuera grave o irreversible, como en un modelo médico: ahí no esperaría dos semanas, lo apagaría con la primera señal.
 
 ## Ejercicio 2: el criterio del fraude
 

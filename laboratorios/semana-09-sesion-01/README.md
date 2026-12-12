@@ -62,15 +62,15 @@ El tráfico. La duración es alta cuando hay tráfico, y en hora pico hay más t
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: una feature sirve si se puede calcular en el momento de predecir, y su codificación no debe decirle al modelo algo falso.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+La duración tiene correlación de 0.96 con la tarifa y no se puede usar, porque no existe al pedir el taxi. La hora sí existe, pero como número pone la 23 y la 0 a 23 unidades de distancia; con seno y coseno quedan a 0.26, igual que dos horas seguidas cualesquiera.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición si el modelo se usara después del viaje, por ejemplo para revisar cobros: ahí la duración ya se conoce.
 
 ## Ejercicio 2: zona, codificación y disponibilidad
 

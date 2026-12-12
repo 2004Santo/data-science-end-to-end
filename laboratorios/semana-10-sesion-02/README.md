@@ -59,15 +59,15 @@ La distancia, y así fue (0.98 de la importancia). El gradient boosting permite 
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: se elige el modelo más simple que cumple, y el error es solo uno de los criterios; también cuentan el costo, la explicación y que responda siempre lo mismo.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+En los 595 viajes de prueba la red tuvo un error de 1.17 y el gradient boosting de 1.28: 11 centavos por viaje. A cambio, la red tiene 1729 parámetros sin significado individual y tarda más en entrenar. En un dataset tabular de pocos miles de filas, esa diferencia puede no pagar lo que se pierde en explicación.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición si los datos fueran imágenes, audio o texto: ahí una red aprovecha una estructura que un ensamblaje de árboles no ve.
 
 ## Ejercicio 2: tres soluciones sobre los mismos 20 viajes
 
@@ -89,7 +89,9 @@ Claude Opus 5.5 (Anthropic), con el prompt de `prompt_llm.txt` tal cual; sus 20 
 
 **Respuesta 2:** corre el mismo prompt otra vez, en una conversación nueva. ¿Te dio los mismos 20 números? ¿Qué problema le trae eso a una app que le cobra al pasajero?
 
-_(tu respuesta)_
+No. Con el mismo prompt en una conversación nueva, solo 3 de los 20 números fueron iguales, justo los tres viajes de tarifa fija de 70.00. En los otros 17 la diferencia llegó hasta 1.50 dólares (38.50 la primera vez, 37.00 la segunda), con un promedio de 0.43 en los 20. El error medio también cambió, de 1.2875 a 1.0895.
+
+Para la app es un problema serio: dos pasajeros que piden el mismo viaje verían precios distintos, y el mismo pasajero podría cerrar y volver a abrir la app hasta que le salga más barato. Tampoco se podría reproducir una tarifa ante un reclamo, ni probar el sistema con un resultado esperado. Los otros dos modelos devuelven siempre el mismo número para la misma entrada.
 
 **Respuesta 3:** busca en tus 20 respuestas la peor predicción del LLM. ¿Qué tiene de particular ese viaje? ¿Lo habría aprendido el ensamblaje con las 2380 filas de entrenamiento?
 
@@ -119,11 +121,13 @@ Notebook: [`psets/proyecto/modelado/comparar_proyecto.ipynb`](../../psets/proyec
 
 | | AP en prueba (4240 filas) | AP / Brier en 10 filas | Costo | Explicabilidad |
 |---|---|---|---|---|
-| Gradient boosting | 0.1408 | 0.582 / 0.349 | 1.5 s de CPU para entrenar; predecir es gratis | Importancias por columna, árboles inspeccionables |
-| Red neuronal (64 neuronas) | 0.1397 | 0.560 / 0.339 | 4.1 s de CPU, 1665 parámetros | Casi nula |
-| LLM (prompt con 40 ejemplos) | no se puede medir sobre 4240 | pendiente: falta pasar `prompt_llm_proyecto.txt` a un LLM | ~934 tokens por prompt de 10 cantones; 221 cantones al día ≈ 2.58 dólares al mes de entrada | Texto libre, sin garantía |
+| Gradient boosting | 0.1408 | 0.582 / 0.349 | 2.6 s para entrenar; predecir es gratis | Importancias por columna, árboles inspeccionables |
+| Red neuronal (64 neuronas) | 0.1397 | 0.560 / 0.339 | 6.1 s para entrenar, 1665 parámetros | Casi nula |
+| LLM (prompt con 40 ejemplos) | no se puede medir sobre 4240 | 0.678 / 0.307 (Claude Opus 5.5, respuestas en `respuestas_llm_proyecto.txt`) | ~934 tokens por prompt de 10 cantones; 221 cantones al día ≈ 2.58 dólares al mes de entrada | Texto libre, sin garantía |
 
-Usaría el gradient boosting. Empata con la red en prueba (AP 0.141 contra 0.140) y entrena en menos de la mitad del tiempo, pero sobre todo se puede explicar: el ECU 911 tiene que justificar por qué un cantón recibe una alerta de alta demanda. El LLM no tiene sentido para este problema: la etiqueta depende del P90 propio de cada cantón y día de la semana, que se calcula con años de historia, y en un prompt solo caben unas decenas de filas; además daría probabilidades distintas en cada consulta, y una alerta operativa necesita ser reproducible.
+En las 10 filas el LLM quedó mejor que los dos modelos, pero con 4 casos positivos un solo cantón cambia el orden, y sus probabilidades van de 0.07 a 0.17: con umbral 0.5 ninguno de los tres detecta un caso (6 aciertos de 10, los 6 negativos). Parte de la ventaja en Brier viene de la muestra: tiene 40% de casos positivos, cuando en la prueba completa son el 6%, y eso favorece a quien responde con probabilidades más altas. No alcanza para elegirlo.
+
+Usaría el gradient boosting. Empata con la red en prueba (AP 0.141 contra 0.140) y entrena en menos de la mitad del tiempo, pero sobre todo se puede explicar: el ECU 911 tiene que justificar por qué un cantón recibe una alerta de alta demanda. El LLM no tiene sentido para este problema: la etiqueta depende del P90 propio de cada cantón y día de la semana, que se calcula con años de historia, y en un prompt solo caben unas decenas de filas; además da probabilidades distintas en cada consulta (al repetir el prompt cambiaron 8 de las 10), y una alerta operativa necesita ser reproducible.
 
 ## Antes de la próxima sesión
 

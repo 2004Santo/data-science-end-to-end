@@ -64,15 +64,15 @@ En las semanas normales el MAE promedio fue 1.1639 (percentil 95: 1.2672). Umbra
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones se proyectaron en clase y no están en este README. En palabras: la deriva de los datos y la del concepto son distintas. Que las entradas cambien no prueba que el modelo empeoró, y que no cambien no prueba que siga bien.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+En la semana de feriado con peso 8 el PSI subió a 0.54 y el MAE bajó a 0.94. Con el aumento de 20% de la tarifa, el PSI se quedó normal (0.08) y el MAE subió a 4.16. Una alerta de PSI avisa que hay que mirar, no que hay que reentrenar, y el peor caso no lo detecta.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Cambiaría de posición si los datos nuevos salieran del rango que el modelo vio al entrenar: ahí un PSI alto sí anticipa errores.
 
 ## Ejercicio 2: la alerta, en el servicio
 

@@ -22,11 +22,11 @@ A partir de la lectura previa:
 
 **El artículo da un ejemplo: agregar una base de datos nueva por el método manual puede requerir un ticket al equipo de infraestructura y días de espera. ¿Qué reemplaza ese ticket y esa espera con infraestructura como código?**
 
-_(tu respuesta)_
+Un cambio en un archivo. La base de datos se describe en código, se revisa como cualquier otro cambio y una herramienta la crea en minutos, igual cada vez. El ticket pasa a ser un commit, y la espera, la ejecución del comando. También queda el historial de quién cambió qué.
 
 **Docker Compose ya describe el resultado final deseado en un archivo YAML declarativo. ¿Alcanza eso para llamarlo infraestructura como código completa, o falta algo? Anota tu intuición, la retomamos formalmente más adelante en la guía.**
 
-_(tu respuesta)_
+Alcanza para una parte. Es declarativo, se versiona y se puede repetir, pero solo describe contenedores en una máquina. Falta el estado: Compose no guarda un registro de lo que creó para compararlo con lo que el archivo pide, ni muestra un plan de cambios antes de aplicarlos, ni administra recursos fuera de Docker, como un bucket o una base en la nube.
 
 ## Paso 1: Postgres y pgAdmin con Docker Compose
 
@@ -63,11 +63,11 @@ pgAdmin queda en el puerto 8085, no en el 8080: ese puerto lo usa Kestra desde l
 
 **Respuesta 1, antes de correr `docker compose up`:** si quitáramos el bloque `volumes` de `pg-database` y detuviéramos los contenedores, ¿qué pasaría con los datos que hayamos cargado?
 
-_(tu respuesta)_
+Con `docker compose stop` y `start` seguirían ahí, porque el contenedor es el mismo. Al borrarlo con `docker compose down`, se perderían para quien trabaja: los datos vivían en la capa del contenedor o en un volumen anónimo que el siguiente contenedor no vuelve a usar. El volumen con nombre existe aparte del contenedor, y el siguiente Postgres lo encuentra.
 
 **Respuesta 2:** dentro de pgAdmin, para conectarte a la base de datos, ¿qué valor va en el campo "Host": `localhost` o el nombre del servicio `pg-database`?
 
-_(tu respuesta)_
+`pg-database`. pgAdmin corre en su propio contenedor, y ahí `localhost` es el mismo pgAdmin. Lo probé desde dentro del contenedor de pgAdmin: con host `pg-database` conecta; con `localhost`, `Connection refused`.
 
 Levanta los dos servicios:
 
@@ -99,7 +99,7 @@ Agrega el tercer servicio al archivo:
 
 **Respuesta, antes de correr nada:** `depends_on` hace que Docker Compose arranque `pg-database` antes que `ingesta`. ¿Eso garantiza que Postgres ya acepta conexiones en el momento exacto en que el script de ingesta intenta conectarse? Anota tu intuición, la respuesta llega en clase antes de correr el comando.
 
-_(tu respuesta)_
+No. `depends_on` espera a que el contenedor arranque, no a que Postgres termine de inicializarse. Por eso el script reintenta. En mi corrida el primer intento falló: `Postgres todavía no acepta conexiones (intento 1/10), espero 3s.`, y el segundo conectó.
 
 Corre:
 
@@ -113,7 +113,13 @@ Sigue los logs del contenedor `ingesta`: si Postgres todavía no está listo, re
 SELECT mes_origen, COUNT(*) FROM viajes_taxi GROUP BY mes_origen ORDER BY mes_origen;
 ```
 
-_(cuántas filas viste por mes)_
+| mes_origen | count |
+|---|---|
+| 2023-01 | 300000 |
+| 2023-02 | 300000 |
+| 2023-03 | 300000 |
+
+En total, 900 000 viajes en `viajes_taxi`. Corrí la consulta desde el contenedor de pgAdmin con `psql`, contra el host `pg-database`.
 
 ## Durante el ConcepTest
 
@@ -121,15 +127,15 @@ Pregunta: si Terraform ya creó los tres contenedores y alguien detiene `pg-data
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Sin letra: las opciones A a D se proyectaron en clase y no están en este README. La respuesta, comprobada: el plan detecta que el contenedor ya no está como debería y propone reemplazarlo, `Plan: 1 to add, 0 to change, 1 to destroy`.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Terraform no confía en lo que creó la última vez: antes de planificar consulta el estado real y lo compara con `main.tf`. Lo probé con `docker stop pg-database` y `terraform plan`. Salió `docker_container.pg_database must be replaced`, con `must_run = false -> true`: el archivo pide un contenedor corriendo y encontró uno detenido. El plan solo lo propone; nada cambia hasta el `apply`. Los datos no se pierden, porque el volumen es otro recurso y el plan no lo toca.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No tengo anotada una discusión en pareja. Antes de probarlo esperaba que solo lo volviera a arrancar, un cambio sobre el mismo contenedor. Al ver el plan, lo corregí: lo destruye y crea otro.
 
 ## Paso 3: el mismo resultado con Terraform
 
@@ -261,7 +267,9 @@ terraform apply
 
 Revisa `terraform plan` antes de confirmar el `apply`: ¿coincide con lo que esperabas crear? `docker compose down -v` borró el volumen de Compose, así que Terraform parte con un volumen nuevo y vacío, y su contenedor de ingesta vuelve a cargar los tres meses. Cuando termine (`docker logs -f ingesta`), verifica en pgAdmin (regístrala de nuevo si hace falta) que están los 900.000 viajes, esta vez en la infraestructura que levantó Terraform. Después corre `terraform plan` otra vez: con todo ya creado, ¿qué esperas que diga?
 
-_(qué mostró tu `terraform plan`, y qué verificaste en pgAdmin)_
+El primer plan: `Plan: 8 to add, 0 to change, 0 to destroy`, que son los 8 recursos del archivo (3 imágenes, 3 contenedores, la red y el volumen). Después del `apply`, la ingesta volvió a cargar 300 000 viajes por mes, 900 000 en total, verificados desde el contenedor de pgAdmin. El segundo plan: `No changes. Your infrastructure matches the configuration.` Al final, `terraform destroy` borró los 8 recursos.
+
+Los archivos quedaron en [`docker-compose.yml`](./docker-compose.yml) y [`terraform/main.tf`](./terraform/main.tf).
 
 Al final de la sesión, para no dejar contenedores corriendo:
 
@@ -275,4 +283,4 @@ Ya tienes la infraestructura de datos levantada y el pipeline de ingesta corrien
 
 Pregunta: ¿cómo te aseguras de que ese pipeline corra solo, todos los días, sin que alguien tenga que acordarse de correrlo a mano?
 
-_(tu respuesta)_
+Con un orquestador: se define a qué hora corre, cuántas veces se reintenta si falla y qué hacer con los días que se perdieron, y queda un registro de cada ejecución. Un `cron` solo resuelve la hora. Es el tema de la siguiente sesión, con Kestra.

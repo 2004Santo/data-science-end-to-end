@@ -42,69 +42,69 @@ Cada etapa debe entregar exactamente lo que la siguiente espera recibir, no una 
 Marca cada casilla solo después de correr el comando real, no antes.
 
 **Etapa 1, contenedor:**
-- [ ] `docker build -t <tu-imagen> .` termina sin error
-- [ ] `docker run` (con tu volumen si tu proyecto lee o escribe datos) produce el mismo resultado que correr el script sin Docker
+- [x] `docker build -t <tu-imagen> .` termina sin error
+- [x] `docker run` (con tu volumen si tu proyecto lee o escribe datos) produce el mismo resultado que correr el script sin Docker
 
 _Respuesta: ¿coincidió el resultado del contenedor con el resultado sin Docker? Si no, ¿qué diferencia encontraste?_
 
-_(tu respuesta)_
+Sí, exactamente. Corrí la ingesta de los seis meses de muestra en el contenedor y con Python directo, cada una contra una base vacía: 1840 filas en las dos, y los CSV exportados tienen el mismo MD5 (`303a03e544029e1e96224523e65112e5`).
 
 **Etapa 2, infraestructura:**
-- [ ] `docker compose up -d` (o `terraform apply`) levanta tu base de datos sin error
-- [ ] el contenedor de ingesta de tu proyecto se conecta usando el nombre del servicio, no `localhost`
+- [x] `docker compose up -d` (o `terraform apply`) levanta tu base de datos sin error
+- [x] el contenedor de ingesta de tu proyecto se conecta usando el nombre del servicio, no `localhost`
 
 _Respuesta: ¿qué le pasó a tu ingesta en el primer intento de conexión, antes del reintento?_
 
-_(tu respuesta)_
+Falló: `Postgres no acepta conexiones (intento 1/10), espero 3s.` El contenedor de la base ya había arrancado, pero Postgres se estaba inicializando. El segundo intento conectó. La ingesta usa el nombre del servicio, `postgres`, y las credenciales salen de `infra/.env`.
 
 **Etapa 3, orquestación:**
-- [ ] tu flow de Kestra ejecuta sin error, con el tag de imagen actual de la Etapa 1
-- [ ] si forzaste una falla, el reintento configurado la resolvió
+- [x] tu flow de Kestra ejecuta sin error, con el tag de imagen actual de la Etapa 1
+- [x] si forzaste una falla, el reintento configurado la resolvió
 
 _Respuesta: si reconstruiste tu imagen de Docker después de crear el flow, ¿tuviste que actualizar algo en el flow para que usara la versión nueva?_
 
-_(tu respuesta)_
+No. Reconstruí la imagen con el mismo tag, `ecu911-ingesta:1.0`, y como el flow usa `pullPolicy: NEVER`, la siguiente ejecución tomó la nueva sin cambiar nada. El riesgo es que el tag no dice qué versión corrió. Si el cambio altera el resultado, conviene subir el tag a 1.1 y actualizar el flow. La falla la forcé deteniendo Postgres: el primer intento quedó en `FAILED` y el segundo, con la base arriba, en `SUCCESS`.
 
 **Etapa 4, calidad:**
-- [ ] cada decisión de limpieza de tu notebook de diagnóstico está en tu script de limpieza, y el script corre de principio a fin con `python3`, sin abrir el notebook
-- [ ] tu script de limpieza corre sobre el archivo real acumulado por tu pipeline orquestado, no sobre el dataset de ejemplo de esa sesión
-- [ ] el archivo limpio que produce es el que vas a cargar en la Etapa 5, con el mismo nombre y ruta que usa el script de esa etapa
+- [x] cada decisión de limpieza de tu notebook de diagnóstico está en tu script de limpieza, y el script corre de principio a fin con `python3`, sin abrir el notebook
+- [x] tu script de limpieza corre sobre el archivo real acumulado por tu pipeline orquestado, no sobre el dataset de ejemplo de esa sesión
+- [x] el archivo limpio que produce es el que vas a cargar en la Etapa 5, con el mismo nombre y ruta que usa el script de esa etapa
 
 _Respuesta: ¿cuántos duplicados o valores mal tipados encontraste esta vez, corriendo contra tu histórico ya acumulado?_
 
-_(tu respuesta)_
+Sobre las 1840 filas que cargó Kestra (seis meses de muestra, no el histórico completo): 0 duplicados y 0 valores no numéricos, pero 11 días sin registro guardados como 0, 7 de Cuenca (3 al 9 de mayo de 2022) y 4 de La Concordia (27 de abril y 2 al 4 de mayo de 2026). `limpiar.py` los deja como faltantes y marcados. También conserva como texto los códigos de cantón, que como número pierden el cero inicial.
 
 **Etapa 5, warehouse:**
-- [ ] tu script de carga apunta al archivo LIMPIO (Etapa 4), no al crudo
-- [ ] la cuenta de filas en el warehouse coincide con la cuenta de filas de tu archivo limpio
+- [x] tu script de carga apunta al archivo LIMPIO (Etapa 4), no al crudo
+- [x] la cuenta de filas en el warehouse coincide con la cuenta de filas de tu archivo limpio
 
 _Respuesta: ¿coincidieron las dos cuentas? Si no, ¿en qué paso se perdieron o se duplicaron filas?_
 
-_(tu respuesta)_
+Sí: 1840 en `emergencias_limpias.csv` y 1840 en `raw_emergencias`. `construir_warehouse.py` compara las dos y se detiene si no coinciden. No se pierden filas en la limpieza, porque los días sin registro se marcan, no se borran.
 
 **Etapa 6, modelado con dbt:**
-- [ ] `dbt debug --profiles-dir .` confirma la conexión al mismo archivo `.duckdb` de la Etapa 5
-- [ ] `dbt run --profiles-dir .` y `dbt test --profiles-dir .` terminan sin error
+- [x] `dbt debug --profiles-dir .` confirma la conexión al mismo archivo `.duckdb` de la Etapa 5
+- [x] `dbt run --profiles-dir .` y `dbt test --profiles-dir .` terminan sin error
 
 _Respuesta: ¿qué ruta tenía tu `profiles.yml`, y era relativa a la carpeta desde donde corriste el comando?_
 
-_(tu respuesta)_
+`../ecu911.duckdb`, relativa a `warehouse/dbt/`, la carpeta desde donde corro dbt. El archivo queda en `warehouse/`, donde lo deja la Etapa 5. Si se corre dbt desde otra carpeta, DuckDB crea un archivo vacío en otro lugar y los modelos fallan porque no existe `raw_emergencias`. Resultado: `dbt debug` con conexión OK, `dbt run` `PASS=4` y `dbt test` `PASS=7`.
 
 **Etapa 7, batch con Spark:**
-- [ ] tu job de Spark lee el mismo archivo limpio de la Etapa 4
-- [ ] el resultado agregado coincide con el que ya conocías de dbt o de pandas sobre el mismo dato
+- [x] tu job de Spark lee el mismo archivo limpio de la Etapa 4
+- [x] el resultado agregado coincide con el que ya conocías de dbt o de pandas sobre el mismo dato
 
 _Respuesta: ¿coincidió el número? Si no coincidió, ¿la diferencia viene de un archivo de entrada distinto, o de una transformación distinta?_
 
-_(tu respuesta)_
+Coincidió: 842 933 emergencias en 70 grupos, con Spark, con pandas y en el mart de dbt. La diferencia máxima entre Spark y pandas es 4.4e-16, redondeo. Los tres leen el mismo archivo limpio y aplican la misma regla, excluir los días sin registro. Si uno leyera el crudo, el total sería 842 935 (las 2 emergencias de los días marcados) y los promedios de Cuenca bajarían.
 
 **Etapa 8, streaming (opcional):**
-- [ ] si tu proyecto justifica reaccionar en tiempo real, tu productor y consumidor corren contra el broker de Redpanda de la Semana 6, Sesión 2
-- [ ] si tu proyecto no lo justifica, escribiste por qué no (repite el criterio de la Semana 6, Sesión 2: ¿la decisión pierde valor con datos de horas de antigüedad?)
+- [x] si tu proyecto justifica reaccionar en tiempo real, tu productor y consumidor corren contra el broker de Redpanda de la Semana 6, Sesión 2
+- [x] si tu proyecto no lo justifica, escribiste por qué no (repite el criterio de la Semana 6, Sesión 2: ¿la decisión pierde valor con datos de horas de antigüedad?)
 
 _Respuesta:_
 
-_(tu respuesta)_
+El proyecto usa batch. La decisión es reforzar turnos para dentro de 3 días, así que no pierde valor con datos de horas de antigüedad, y la fuente publica un archivo por mes: no hay un flujo que leer. La primera casilla la marqué porque igual corrí el productor y el consumidor contra Redpanda, con 6 eventos, para comprobar que funcionan; no forman parte de la cadena.
 
 ## Antes de la próxima sesión
 

@@ -165,6 +165,17 @@ El modelo detecta cada vez menos cancelaciones: en mayo marcaba 63 de cada 100 r
 
 Que aprueben reentrenar el modelo con las reservas hasta agosto de 2017 antes de la próxima temporada, y que decidan con el área legal si el modelo puede seguir usando el país del huésped: quitarlo cuesta unos 38 000 euros en cuatro meses y deja de reubicar de más a los huéspedes de Portugal.
 
+## Etapas completadas
+
+| Etapa | Estado | Qué quedó | Dónde verlo |
+|---|---|---|---|
+| 1. El warehouse | ✅ | `hotel.duckdb` con entrenamiento, validación y producción separados por fecha | `starter/cargar.py`, Respuesta 1 |
+| 2. Entrenar y elegir | ✅ | Bosque aleatorio, umbral 0.45, 422 400 euros en validación | `starter/entrenar.py`, `starter/hotel.py`, Respuestas 2 y 3 |
+| 3. Registrar | ✅ | Versión 1 de `cancelaciones-hotel` con el alias `produccion` | `starter/registrar.py`, Respuesta 4 |
+| 4. Puntuar la semana | ✅ | 1089 llegadas del 7 de agosto, 260 se sobrevenden; 3 pruebas pasan | `starter/puntuar_semana.py`, `starter/test_puntuar_semana.py`, Respuestas 5 y 6 |
+| 5. Monitorear y decidir | ✅ | Mayo y junio `mantener`, julio y agosto `ajustar` | `starter/monitorear.py`, Respuestas 7 a 9 |
+| 6. Comunicar | ✅ | Título, número, limitación y pedido para la gerencia | [Etapa 6](#etapa-6-comunicar), en este README |
+
 ## Checklist final
 
 - [x] `python comprobar.py` dice `OK` en las cinco etapas.
